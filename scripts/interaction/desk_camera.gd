@@ -1,6 +1,9 @@
 class_name DeskCamera
 extends Node
 
+signal paper_returned
+signal paper_picked_up
+
 @export var camera: Camera3D
 @export var paper: Node3D
 @export var monitor: Node3D
@@ -19,6 +22,7 @@ var transition: Tween
 var dragging: bool = false
 var touch_start := Vector2.ZERO
 var touch_dragged: bool = false
+var paper_raised: bool = false
 
 func _ready() -> void:
 	camera.look_at(Vector3(2.0, 0.91, 1.35))
@@ -80,17 +84,27 @@ func focus(item: String) -> void:
 		target.basis = Basis(Vector3.UP, deg_to_rad(look_offset.x)) * home.basis * Basis(Vector3.RIGHT, deg_to_rad(look_offset.y))
 	var paper_target := paper_home
 	if item == "Заявка":
+		paper_raised = true
 		paper_target = Transform3D(target.basis * Basis(Vector3.RIGHT, PI / 2.0), target.origin - target.basis.z * 0.43)
 		paper_target.basis = paper_target.basis.scaled(paper_home.basis.get_scale())
 	transition = create_tween().set_parallel(true)
 	transition.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	transition.tween_property(camera, "global_transform", target, transition_seconds)
 	transition.tween_property(paper, "global_transform", paper_target, transition_seconds)
+	if item == "Заявка":
+		paper_picked_up.emit()
+	elif paper_raised:
+		transition.chain().tween_callback(_finish_paper_return)
+
+func _finish_paper_return() -> void:
+	paper_raised = false
+	paper_returned.emit()
 
 func reset() -> void:
 	if transition:
 		transition.kill()
 	focused_item = ""
+	paper_raised = false
 	look_offset = Vector2.ZERO
 	dragging = false
 	camera.global_transform = home

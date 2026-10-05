@@ -3,6 +3,8 @@ extends Node
 
 signal opened
 signal closed
+signal movement_started(open: bool)
+signal reset_performed
 
 @export var left_door: Node3D
 @export var right_door: Node3D
@@ -41,6 +43,7 @@ func _move(open: bool) -> void:
 		animation.kill()
 	target_open = open
 	moving = true
+	movement_started.emit(open)
 	var left_target := left_open if open else left_closed
 	var right_target := right_open if open else right_closed
 	if animation_seconds <= 0.0:
@@ -70,6 +73,7 @@ func reset() -> void:
 	target_open = false
 	left_door.position = left_closed
 	right_door.position = right_closed
+	reset_performed.emit()
 
 func are_closed() -> bool:
 	return not moving and not is_open

@@ -2,15 +2,17 @@ class_name FaxPrinter
 extends Node3D
 
 signal changed
+signal sheet_placed
 @export var shift: ShiftController
 @export var tutorial: PhoneTutorial
 @export var paper_display: RequestPaperDisplay
 @export var paper: Node3D
 @export var ui: OperatorUI
-@export_range(0.1, 10.0) var print_seconds: float = 2.8
+@export_range(0.1, 10.0) var print_seconds: float = 2.0
 @export_range(0.1, 3.0) var transfer_seconds: float = 0.65
 @export var output_position := Vector3(0, 0.185, 0.08)
 @export var volume_db: float = -23.0
+@export var printing_sound: AudioStream
 
 enum State { WAITING, PRINTING, READY, TRANSFERRING, COLLECTED }
 var state: State = State.WAITING
@@ -87,7 +89,13 @@ func _build_output() -> void:
 	status.outline_size = 2
 	add_child(status)
 	printer_sound = AudioStreamPlayer3D.new()
-	printer_sound.stream = _mechanism_stream()
+	printer_sound.stream = printing_sound if printing_sound != null else _mechanism_stream()
+	if printing_sound is AudioStreamWAV:
+		var loop := printing_sound.duplicate() as AudioStreamWAV
+		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		loop.loop_begin = 0
+		loop.loop_end = int(loop.get_length() * loop.mix_rate)
+		printer_sound.stream = loop
 	printer_sound.volume_db = volume_db
 	printer_sound.unit_size = 2.0
 	add_child(printer_sound)
@@ -180,6 +188,7 @@ func _finish_transfer() -> void:
 	state = State.COLLECTED
 	page.visible = false
 	paper_display.receive_document()
+	sheet_placed.emit()
 	_set_document_visible(true)
 	paper_display.set_available(true)
 	shift.document_ready = true

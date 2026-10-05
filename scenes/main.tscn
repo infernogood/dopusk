@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://dcevnpnqwfu8j" path="res://assets/models/room.glb" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://dn3hxcb3km3gh" path="res://assets/models/Monitor.glb" id="2_sugp2"]
-[ext_resource type="PackedScene" uid="uid://bnwskimooh7qe" path="res://assets/models/Phone.glb" id="3_jyhfs"]
+[ext_resource type="PackedScene" path="res://scenes/phone.tscn" id="3_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://dwp4yuu2520hi" path="res://assets/models/Desk.glb" id="4_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://lhewgh5fs3nh" path="res://assets/models/RequestPaper.glb" id="5_tefeu"]
 [ext_resource type="PackedScene" uid="uid://wcag2d4xxay8" path="res://assets/models/OfficeChairPlayer.glb" id="41_5poiv"]
@@ -15,11 +15,14 @@
 [ext_resource type="PackedScene" uid="uid://cyfwgb75jqwcq" path="res://assets/models/boxes/Box4.glb" id="cargo_box4"]
 [ext_resource type="PackedScene" uid="uid://j8lvkadmvisp" path="res://assets/models/boxes/Box5.glb" id="cargo_box5"]
 [ext_resource type="PackedScene" uid="uid://dyw7ey038242h" path="res://assets/models/RequestClipboard.glb" id="clipboard"]
+[ext_resource type="AudioStream" path="res://assets/sounds/desk/clipboard_thud.wav" id="clipboard_sound"]
 [ext_resource type="Script" uid="uid://cmn01ry1wtgbk" path="res://scripts/props/crt_display.gd" id="crt_display"]
 [ext_resource type="Script" uid="uid://c5i4qevv3rel1" path="res://scripts/interaction/desk_camera.gd" id="desk_camera"]
+[ext_resource type="Script" uid="uid://bte7vh1t72o24" path="res://scripts/props/desk_sounds.gd" id="desk_sounds"]
 [ext_resource type="PackedScene" uid="uid://dl5hk7k1u23bt" path="res://scenes/elevator.tscn" id="elevator_feed"]
 [ext_resource type="AudioStream" uid="uid://nj46vf0bmlfh" path="res://assets/music/five.mp3" id="end_music"]
 [ext_resource type="PackedScene" uid="uid://cgc1x4x7mve0h" path="res://scenes/fax.tscn" id="fax"]
+[ext_resource type="AudioStream" uid="uid://b687syf8iwms8" path="res://assets/sounds/desk/fax_tray_open.wav" id="fax_press_sound"]
 [ext_resource type="Script" uid="uid://gbw3l244qpww" path="res://scripts/interaction/interaction_controller.gd" id="interaction"]
 [ext_resource type="Script" uid="uid://bye0j1tdt6cjh" path="res://scripts/gameplay/elevator_controller.gd" id="lift"]
 [ext_resource type="Script" uid="uid://b062oth14kmgx" path="res://scripts/main.gd" id="main"]
@@ -27,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/office_window.tscn" id="office_window"]
 [ext_resource type="PackedScene" uid="uid://or5j3wgvnc6c" path="res://scenes/elevator_panel.tscn" id="panel_scene"]
 [ext_resource type="Script" uid="uid://dtn2jlmelxkgv" path="res://scripts/props/request_paper.gd" id="paper_display"]
+[ext_resource type="AudioStream" path="res://assets/sounds/desk/paper_twang.wav" id="paper_insert_sound"]
 [ext_resource type="Script" uid="uid://28sdopjstmig" path="res://scripts/gameplay/phone_tutorial.gd" id="phone_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pp_stack.tscn" id="psx_stack"]
 [ext_resource type="Resource" path="res://resources/requests/request_001.tres" id="r1"]
@@ -45,6 +49,14 @@
 [ext_resource type="Script" uid="uid://cid2e3x17wjxs" path="res://scripts/gameplay/shift_controller.gd" id="shift"]
 [ext_resource type="Script" uid="uid://c1kx6rlxpptrh" path="res://scripts/ui/sound_feedback.gd" id="sound"]
 [ext_resource type="Script" uid="uid://cnn5qbmbu53ke" path="res://scripts/ui/operator_ui.gd" id="ui"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone/ring.wav" id="phone_ring_sound"]
+[ext_resource type="AudioStream" path="res://assets/sounds/desk/clipboard_pick_up.wav" id="clipboard_pick_up_sound"]
+[ext_resource type="AudioStream" path="res://assets/sounds/desk/panel_button.wav" id="panel_button_sound"]
+[ext_resource type="Script" path="res://scripts/props/elevator_door_sounds.gd" id="door_sounds"]
+[ext_resource type="AudioStream" path="res://assets/sounds/elevator/door_open_1_short.wav" id="door_open_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/elevator/door_open_2_short.wav" id="door_open_2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/elevator/door_close_1_short.wav" id="door_close_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/elevator/door_close_2_short.wav" id="door_close_2"]
 
 [sub_resource type="BoxShape3D" id="monitor_hit"]
 size = Vector3(0.52, 0.48, 0.4)
@@ -93,8 +105,11 @@ metadata/item = "Монитор"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Monitor/InteractionArea" unique_id=35293252]
 shape = SubResource("monitor_hit")
 
-[node name="Phone" parent="." unique_id=495519829 instance=ExtResource("3_jyhfs")]
+[node name="Phone" parent="." unique_id=495519829 node_paths=PackedStringArray("ui", "tutorial") instance=ExtResource("3_jyhfs")]
 transform = Transform3D(0.964893, 0, -0.262642, 0, 1, 0, 0.262642, 0, 0.964893, 2.36263, 0.895577, 1.22433)
+ui = NodePath("../OperatorUI")
+tutorial = NodePath("../PhoneTutorial")
+lift_rotation_degrees = Vector3(44.5, 6.4, 100)
 
 [node name="InteractionArea" type="Area3D" parent="Phone" unique_id=1445840402]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
@@ -153,6 +168,7 @@ process_mode = 1
 script = ExtResource("sound")
 shift = NodePath("../ShiftController")
 elevator = NodePath("../ElevatorController")
+button_sound = ExtResource("panel_button_sound")
 
 [node name="DeskCamera" type="Node" parent="." unique_id=2061078238 node_paths=PackedStringArray("camera", "paper", "monitor", "phone", "fax", "panel")]
 process_mode = 1
@@ -211,6 +227,7 @@ script = ExtResource("phone_tutorial")
 shift = NodePath("../ShiftController")
 ui = NodePath("../OperatorUI")
 phone = NodePath("../Phone")
+ring_sound = ExtResource("phone_ring_sound")
 
 [node name="Fax" parent="." unique_id=1345668764 node_paths=PackedStringArray("shift", "tutorial", "paper_display", "paper", "ui") instance=ExtResource("fax")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 0.8912, 1.45)
@@ -231,5 +248,26 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.0
 
 [node name="OfficeWindow" parent="." unique_id=2005270461 instance=ExtResource("office_window")]
 transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 3.98, 1.05, 0.25)
+
+[node name="DeskSounds" type="Node" parent="." unique_id=571922003 node_paths=PackedStringArray("fax", "paper", "desk_camera", "shift")]
+process_mode = 1
+script = ExtResource("desk_sounds")
+fax = NodePath("../Fax")
+paper = NodePath("../RequestPaper")
+desk_camera = NodePath("../DeskCamera")
+shift = NodePath("../ShiftController")
+paper_insert_sound = ExtResource("paper_insert_sound")
+clipboard_set_down_sound = ExtResource("clipboard_sound")
+clipboard_pick_up_sound = ExtResource("clipboard_pick_up_sound")
+fax_press_sound = ExtResource("fax_press_sound")
+fax_volume_db = -12.0
+
+[node name="ElevatorDoorSounds" type="Node" parent="." node_paths=PackedStringArray("elevator", "monitor")]
+process_mode = 1
+script = ExtResource("door_sounds")
+elevator = NodePath("../ElevatorController")
+monitor = NodePath("../Monitor")
+opening_sounds = Array[AudioStream]([ExtResource("door_open_1"), ExtResource("door_open_2")])
+closing_sounds = Array[AudioStream]([ExtResource("door_close_1"), ExtResource("door_close_2")])
 
 [editable path="room"]

@@ -7,6 +7,7 @@ signal changed
 @export var ui: OperatorUI
 @export var phone: Node3D
 @export var enabled: bool = true
+@export var ring_sound: AudioStream
 @export var ring_volume_db: float = -18.0
 var fax: FaxPrinter
 var closing_answered: bool = false
@@ -38,7 +39,7 @@ func _ready() -> void:
 	ring.volume_db = ring_volume_db
 	ring.unit_size = 2.0
 	ring.max_distance = 10.0
-	ring.stream = _ring_stream()
+	ring.stream = ring_sound if ring_sound != null else _ring_stream()
 	ring_timer = Timer.new()
 	ring_timer.wait_time = 3.0
 	ring_timer.timeout.connect(_play_ring)

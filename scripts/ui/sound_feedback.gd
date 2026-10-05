@@ -2,6 +2,8 @@ extends Node
 
 @export var shift: ShiftController
 @export var elevator: ElevatorController
+@export var button_sound: AudioStream
+@export_range(-40.0, 0.0, 1.0) var button_volume_db: float = -18.0
 var bell: AudioStreamPlayer
 var completed: AudioStreamPlayer
 var motor: AudioStreamPlayer
@@ -9,8 +11,6 @@ var click: AudioStreamPlayer
 var blocked: AudioStreamPlayer
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
 	bell = AudioStreamPlayer.new()
 	bell.stream = _tone(660.0, 0.18, false)
 	bell.volume_db = -20
@@ -20,8 +20,8 @@ func _ready() -> void:
 	motor.volume_db = -30
 	add_child(motor)
 	click = AudioStreamPlayer.new()
-	click.stream = _tone(880.0, 0.06, false)
-	click.volume_db = -18
+	click.stream = button_sound if button_sound != null else _tone(880.0, 0.06, false)
+	click.volume_db = button_volume_db
 	add_child(click)
 	blocked = AudioStreamPlayer.new()
 	blocked.stream = _tone(160.0, 0.10, false)
@@ -33,6 +33,7 @@ func _ready() -> void:
 	add_child(completed)
 	shift.notification.connect(_notify)
 	elevator.changed.connect(_update_motor)
+	shift.restarted.connect(_stop_sounds)
 
 func _update_motor() -> void:
 	if elevator.state == ElevatorController.State.MOVING or elevator.state == ElevatorController.State.DELIVERING:
@@ -60,10 +61,13 @@ func _tone(frequency: float, duration: float, looping: bool) -> AudioStreamWAV:
 func play_button(accepted: bool) -> void:
 	if click == null:
 		return
-	if accepted:
-		click.play()
-	else:
+	click.play()
+	if not accepted:
 		blocked.play()
+
+func _stop_sounds() -> void:
+	for player: AudioStreamPlayer in [bell, motor, click, blocked, completed]:
+		player.stop()
 
 func _notify() -> void:
 	if shift.phase == ShiftController.Phase.INSPECTION:

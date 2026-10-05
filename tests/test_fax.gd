@@ -37,6 +37,7 @@ func run() -> void:
 	for i in 4:
 		tutorial.advance()
 	assert(fax.state == FaxPrinter.State.PRINTING)
+	assert(fax.printer_sound.playing)
 	fax._process(0.8)
 	fax.set_process(true)
 	var progress: float = fax.print_material.get_shader_parameter("printed_fraction")
@@ -66,6 +67,7 @@ func run() -> void:
 			# Printing is fast-forwarded in this test; let its new text render before pickup.
 			await RenderingServer.frame_post_draw
 		assert(fax.state == FaxPrinter.State.READY)
+		assert(not fax.printer_sound.playing)
 		ui.open_item("Факс")
 		if DisplayServer.get_name() != "headless" and i == 0:
 			await create_timer(0.7).timeout

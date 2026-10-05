@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PhoneInteractive.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/props/phone_receiver.gd" id="receiver"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone/idle_line.wav" id="line"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone/receiver_hang_up.wav" id="hang_up"]
+[ext_resource type="AudioStream" path="res://assets/sounds/phone/pick_up.wav" id="pick_up"]
+
+[node name="Phone" type="Node3D"]
+process_mode = 1
+script = ExtResource("receiver")
+idle_line_sound = ExtResource("line")
+hang_up_sound = ExtResource("hang_up")
+pick_up_sound = ExtResource("pick_up")
+
+[node name="Model" parent="." instance=ExtResource("model")]

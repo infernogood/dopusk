@@ -36,6 +36,8 @@ func _update_interaction() -> void:
 func _select_item(item: String) -> void:
 	if shift.closing_call_pending and item != "Телефон":
 		return
+	if item == "Факс":
+		$DeskSounds.play_fax_press()
 	if item == "Факс" and $Fax.state == FaxPrinter.State.READY:
 		$Fax.collect()
 	elif item.begins_with("panel:"):
