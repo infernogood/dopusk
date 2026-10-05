@@ -4,10 +4,11 @@ extends CanvasLayer
 signal view_changed(item: String)
 signal pause_requested
 signal restart_requested
+signal shift_requested(number: int)
 @export var shift: ShiftController
 @export var panel: ElevatorPanelController
-@export var shift_number: int = 1
-@export var shift_count: int = 1
+var shift_number: int = 1
+var shift_count: int = 1
 @export var operator_number: int = 12
 @export_range(0, 23) var start_hour: int = 23
 @export_range(0, 59) var start_minute: int = 0
@@ -133,7 +134,10 @@ func _hud_rule(parent: Node) -> void:
 	parent.add_child(line)
 
 func reset_clock() -> void:
-	clock_seconds = float(start_hour * 3600 + start_minute * 60)
+	var definition := shift.current_definition()
+	var hour := definition.start_hour if definition != null else start_hour
+	var minute := definition.start_minute if definition != null else start_minute
+	clock_seconds = float(hour * 3600 + minute * 60)
 	_update_clock()
 
 func _process(delta: float) -> void:
@@ -184,6 +188,8 @@ func refresh() -> void:
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
+	shift_number = shift.shift_number
+	shift_count = shift.shift_count
 	status.text = "СМЕНА %d/%d" % [shift_number, shift_count]
 	var request_floor := shift.current_request()
 	floor_label.text = "ЭТАЖ: %d" % request_floor.floor_number if request_floor != null else "ЭТАЖ: —"
@@ -214,11 +220,18 @@ func refresh() -> void:
 		_label("Движение лифта остановлено.")
 		_button(content, "Продолжить", func() -> void: pause_requested.emit())
 		_button(content, "Начать смену заново", func() -> void: restart_requested.emit())
+		if shift.has_shift(2) and shift_number == 1:
+			_button(content, "Перейти к смене 2", func() -> void: shift_requested.emit(2))
+		elif shift.has_shift(1) and shift_number == 2:
+			_button(content, "Вернуться к смене 1", func() -> void: shift_requested.emit(1))
+		_label("Переключение начнёт выбранную смену заново.", 18)
 		return
 	if shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending:
 		_label("СМЕНА ЗАВЕРШЕНА", 30)
 		_label("Оценка: " + shift.assessment(), 24)
 		_summary()
+		if shift_number == 1 and shift.has_shift(2):
+			_button(content, "Перейти к смене 2", func() -> void: shift_requested.emit(2))
 		_button(content, "Начать новую смену", func() -> void: restart_requested.emit())
 		_label("РАЗБОР ЗАЯВОК", 24)
 		for record: DeliveryRecord in shift.journal:
@@ -233,8 +246,8 @@ func refresh() -> void:
 					_button(content, "Завершить разговор", tutorial.finish_call)
 				elif tutorial.active():
 					if not tutorial.intro_complete:
-						_label("Инструктаж %d / %d" % [tutorial.page + 1, PhoneTutorial.INTRO.size()], 18)
-						_button(content, "Приступить" if tutorial.page == PhoneTutorial.INTRO.size() - 1 else "Продолжить", tutorial.advance)
+						_label("Инструктаж %d / %d" % [tutorial.page + 1, tutorial.intro_lines().size()], 18)
+						_button(content, "Приступить" if tutorial.page == tutorial.intro_lines().size() - 1 else "Продолжить", tutorial.advance)
 					_button(content, "Пропустить обучение", tutorial.skip)
 			else:
 				_label("Линия свободна. Управление лифтом находится на отдельном пульте.")

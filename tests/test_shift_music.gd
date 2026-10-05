@@ -31,6 +31,8 @@ func run() -> void:
 		shift.elevator._process(4.0)
 		shift.next_request()
 	assert(music.started and music.player.playing)
+	assert(music.player.stream is AudioStreamMP3 and (music.player.stream as AudioStreamMP3).loop)
+	assert(music.player.stream != music.end_shift_track) # Playback settings do not mutate the source resource.
 	assert(shift.phase == ShiftController.Phase.FINISHED)
 	var stream := music.player.stream
 	shift.changed.emit()
@@ -39,6 +41,11 @@ func run() -> void:
 		await music.fade.finished
 	assert(is_equal_approx(music.player.volume_db, music.volume_db))
 	assert(not music.loop_player.playing and music.loop_player.stream == null)
+	# Start near the real MP3's end and verify that playback wraps without a new fade.
+	music.player.seek(music.player.stream.get_length() - 0.08)
+	await create_timer(0.35).timeout
+	assert(music.player.playing and music.player.get_playback_position() < 1.0)
+	assert(is_equal_approx(music.player.volume_db, music.volume_db))
 	scene._toggle_pause()
 	var position := music.player.get_playback_position()
 	await create_timer(0.1, true).timeout
@@ -56,13 +63,15 @@ func run() -> void:
 	assert(not music.started)
 	shift.index = 6
 	shift.changed.emit()
-	assert(music.started and music.player.stream == replacement)
+	assert(music.started and music.player.stream is AudioStreamWAV and music.player.stream != replacement)
+	assert((music.player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	assert(replacement.loop_mode == AudioStreamWAV.LOOP_DISABLED)
 	shift.restart()
 	music.end_shift_track = null
 	shift.index = 7
 	shift.changed.emit()
 	assert(not music.started)
-	print("PASS: looping ambience through 4/8, crossfade at 5/8, final screen, pause, reset, replaceable streams, timing, no end track")
+	print("PASS: looping ambience, crossfade at 5/8, end MP3 wraps at EOF, final screen, pause, reset, replaceable looping streams, timing, no end track")
 	scene.queue_free()
 	await create_timer(0.3).timeout
 	quit()

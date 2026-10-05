@@ -12,6 +12,7 @@ func _ready() -> void:
 	ui.view_changed.connect(_on_view_changed)
 	ui.pause_requested.connect(_toggle_pause)
 	ui.restart_requested.connect(_restart)
+	ui.shift_requested.connect(_start_shift)
 	interaction.hovered.connect(_show_hover)
 	panel.message.connect(func(text: String) -> void: ui.hint.text = text)
 	panel.action_taken.connect(func(action: String) -> void:
@@ -82,5 +83,16 @@ func _restart() -> void:
 	desk_camera.reset()
 	ui.current_item = ""
 	shift.restart()
+	ui.reset_clock()
+	panel.reset_animation()
+
+func _start_shift(number: int) -> void:
+	if not shift.has_shift(number):
+		return
+	get_tree().paused = false
+	ui.paused = false
+	desk_camera.reset()
+	ui.current_item = ""
+	shift.start_shift(number)
 	ui.reset_clock()
 	panel.reset_animation()

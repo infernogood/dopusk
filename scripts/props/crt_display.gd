@@ -191,10 +191,10 @@ func refresh() -> void:
 				states[ElevatorController.State.IDLE] = "ДОСТАВЛЕН ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАЩЁН ОТПРАВИТЕЛЮ"
 			else:
 				states[ElevatorController.State.DELIVERING] = "ДОСТАВКА ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАТ ОТПРАВИТЕЛЮ"
-		var prefix := "№ " + request.request_id if shift.phase == ShiftController.Phase.RESOLVED else "ЭТАЖ %d" % request.floor_number
+		var prefix := "№ " + request.request_id if shift.phase == ShiftController.Phase.RESOLVED else "ЭТАЖ %d" % request.cabin_floor()
 		status_label.text = "%s / %s" % [prefix, states[shift.elevator.state]]
 		if has_data:
-			cargo_label.text = "№ %s\n%s\nМЕСТ: %d" % [request.request_id, request.actual_type, request.actual_count]
+			cargo_label.text = "№ %s\nМЕСТ: %d" % [request.request_id, request.actual_count]
 			mass_value.text = "%.1f КГ" % request.actual_mass
 		else:
 			cargo_label.text = "№ %s\nОжидание груза…" % request.request_id
@@ -235,6 +235,10 @@ func _rebuild_cargo(request: CargoRequest) -> void:
 		item.scale *= factor
 		item.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
 		place.position = Vector3(-0.48 + (i % 2) * 0.96, 0.015 + (i / 6) * 0.77, -0.20 + ((i % 6) / 2) * 0.65)
+		# Three-case passenger deliveries need a clear place to stand in the middle.
+		if request.person_present and request.actual_count == 3 and i == 2:
+			place.position.z += 0.6
+		CargoMarkings.apply_to(place, item, bounds, request.actual_type)
 
 func _model_bounds(model: Node3D) -> AABB:
 	var bounds := AABB()

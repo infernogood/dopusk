@@ -1,7 +1,8 @@
 extends SceneTree
 
 # A timing model, not a measurement of a real person's comprehension or vision.
-# Drives viewport input and compares displayed text; never reads actual cargo resources.
+# Drives viewport input and compares text and displayed pictogram texture identities.
+# Texture comparison stands in for vision; this is not image recognition.
 var scene: Node
 var ui: OperatorUI
 var paper: RequestPaperDisplay
@@ -47,9 +48,10 @@ func run() -> void:
 			await read_text(paper.rules_text.text, "Чтение правил")
 			reading_rules_once = true
 		var expected := parse_paper(paper.body.text)
+		var expected_mark := paper.cargo_icon.texture.resource_path
 		await select_item("Пульт")
 		await press_panel("call")
-		await wait_until(func() -> bool: return not crt.mass_value.text.begins_with("—"), "Ожидание лифта")
+		await wait_until(func() -> bool: return not crt.mass_value.text.begins_with("—") and crt.glitch_remaining == 0.0, "Ожидание лифта")
 		await select_item("Монитор")
 		await read_text(crt.cargo_label.text + " " + crt.mass_value.text, "Чтение CRT")
 		var actual := parse_crt()
@@ -57,7 +59,8 @@ func run() -> void:
 		await dwell(2.0 + actual["count"] * 1.2, "Осмотр груза")
 		await select_item("Заявка")
 		await dwell(3.0, "Повторная сверка")
-		var allow: bool = expected["type"] == actual["type"] and expected["count"] == actual["count"] and actual["mass"] >= expected["min"] and actual["mass"] <= expected["max"]
+		var marks_match: bool = actual["marks"].all(func(mark: String) -> bool: return mark == expected_mark)
+		var allow: bool = marks_match and expected["count"] == actual["count"] and actual["mass"] >= expected["min"] and actual["mass"] <= expected["max"]
 		await dwell(2.0, "Решение")
 		await select_item("Пульт")
 		await press_panel("allow" if allow else "reject")
@@ -72,11 +75,11 @@ func run() -> void:
 	assert(scene.get_node("ShiftController").score == 8)
 	assert(ui.overlay.visible and not scene.get_node("ShiftController").closing_call_pending)
 	var elapsed := (Time.get_ticks_msec() - started) / 1000.0
-	var report := {"wall_seconds": elapsed, "modeled_seconds": elapsed * speed, "speed": speed, "reading_wpm": words_per_minute, "correct": 8, "deliveries": rows, "categories_seconds": totals, "limitations": "Scripted UI input and text comparison; assumed reading and visual inspection times. No OCR, image recognition, mistakes, hesitation or real human participant. Engine.time_scale is used only in accelerated runs."}
+	var report := {"wall_seconds": elapsed, "modeled_seconds": elapsed * speed, "speed": speed, "reading_wpm": words_per_minute, "correct": 8, "deliveries": rows, "categories_seconds": totals, "limitations": "Scripted UI input, text comparison and displayed pictogram texture identity comparison as a stand-in for vision; assumed reading and visual inspection times. No OCR, image recognition, mistakes, hesitation or real human participant. Engine.time_scale is used only in accelerated runs."}
 	var file := FileAccess.open("res://docs/previews/human_playthrough_props.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()
-	print("PASS: UI-only shift with instruction; 8/8 correct; wall %.1f s; modeled %.1f s; speed %.1fx" % [elapsed, elapsed * speed, speed])
+	print("PASS: viewport input and displayed pictogram comparison; 8/8 correct; wall %.1f s; modeled %.1f s; speed %.1fx" % [elapsed, elapsed * speed, speed])
 	Engine.time_scale = 1.0
 	scene.queue_free()
 	await create_timer(0.3).timeout
@@ -171,7 +174,12 @@ func parse_paper(text: String) -> Dictionary:
 
 func parse_crt() -> Dictionary:
 	var re := RegEx.new()
-	re.compile("№[^\\n]+\\n([^\\n]+)\\nМЕСТ: (\\d+)")
+	re.compile("№[^\\n]+\\nМЕСТ: (\\d+)")
 	var parsed :=  re.search(crt.cargo_label.text)
 	assert(parsed != null, "Cannot read CRT fields: " + crt.cargo_label.text)
-	return {"type": parsed.get_string(1), "count": parsed.get_string(2).to_int(), "mass": crt.mass_value.text.to_float()}
+	var marks: Array[String] = []
+	assert(crt.cargo.visible)
+	for place: Node3D in crt.cargo.get_children():
+		var mark: MeshInstance3D = place.get_node("TopCargoMark")
+		marks.append(mark.get_active_material(0).albedo_texture.resource_path)
+	return {"marks": marks, "count": parsed.get_string(1).to_int(), "mass": crt.mass_value.text.to_float()}

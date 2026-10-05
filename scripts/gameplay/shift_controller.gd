@@ -7,6 +7,7 @@ signal restarted
 
 enum Phase { REQUEST, WAITING_FOR_CARGO, INSPECTION, RESOLVED, FINISHED }
 @export var requests: Array[CargoRequest] = []
+@export var shifts: Array[ShiftDefinition] = []
 @export var rules: CargoRules
 @export var elevator: ElevatorController
 @export var request_from_fax: bool = false
@@ -19,11 +20,41 @@ var score: int = 0
 var feedback: String = ""
 var decisions: Array[bool] = []
 var journal: Array[DeliveryRecord] = []
+var current_shift_index: int = 0
+var shift_number: int:
+	get: return current_definition().number if current_definition() != null else 1
+var shift_count: int:
+	get: return maxi(1, shifts.size())
 
 func _ready() -> void:
+	_apply_shift(0)
 	document_ready = not request_from_fax
 	elevator.arrived.connect(_on_arrived)
 	elevator.delivery_completed.connect(_on_delivery_completed)
+
+func current_definition() -> ShiftDefinition:
+	return shifts[current_shift_index] if not shifts.is_empty() else null
+
+func has_shift(number: int) -> bool:
+	for definition: ShiftDefinition in shifts:
+		if definition.number == number:
+			return true
+	return false
+
+func start_shift(number: int) -> bool:
+	for i in shifts.size():
+		if shifts[i].number == number:
+			_apply_shift(i)
+			restart()
+			return true
+	return false
+
+func _apply_shift(shift_index: int) -> void:
+	if shifts.is_empty():
+		return
+	current_shift_index = shift_index
+	requests = shifts[shift_index].requests.duplicate()
+	rules = shifts[shift_index].rules
 
 func current_request() -> CargoRequest:
 	if index >= requests.size():

@@ -22,7 +22,7 @@ var ring_timer: Timer
 
 const INTRO: Array[String] = [
 	"Оператор: Алло?.. Слышно меня? Привет. Я с предыдущей смены, попросили тебя немного ввести в курс дела. Тут всё довольно просто, если не торопиться. Как закончим разговор, факс напечатает первую заявку. В ней будет написано, что везут, сколько мест и какая масса разрешена.",
-	"Оператор: Нажми на факс — переложишь лист на держатель. Прочитай его, потом на пульте нажми «Вызвать лифт». Когда он приедет, дождись открытия дверей и посмотри на телевизор. Проверь, какие там ящики, сколько их и что показывают весы. Телевизор старый, но разглядеть можно.",
+	"Оператор: Нажми на факс — переложишь лист на держатель. Прочитай его, потом на пульте нажми «Вызвать лифт». Когда он приедет, дождись открытия дверей и посмотри на телевизор. На ящиках сверху есть знаки груза. Сравни их со знаком в заявке: они должны совпадать на всех ящиках. Потом посчитай ящики и проверь весы. Телевизор старый, но знаки разглядеть можно.",
 	"Оператор: Тут главное — не додумывать за отправителя. Груз, количество и масса должны совпадать с заявкой. Если написано от сорока до пятидесяти килограммов, то ровно сорок или пятьдесят тоже можно. Всё сходится — жми «Допустить». Хоть что-то не так — «Отклонить». Даже если разница кажется пустяковой.",
 	"Оператор: После допуска лифт отвезёт груз получателю, после отказа — вернёт отправителю. Дождись, пока он закончит, и нажми «Следующая заявка». В конце смены выдадут разбор. Лучше проверяй сразу: я тоже поначалу думал, что всё запомню. Ладно, давай начнём. Первую доставку пройдём вместе, я пока останусь на линии."
 ]
@@ -47,7 +47,11 @@ func _ready() -> void:
 	reset()
 
 func active() -> bool:
-	return enabled and not skipped and shift.index == 0 and shift.phase != ShiftController.Phase.FINISHED
+	return enabled and not skipped and shift.index == 0 and shift.phase != ShiftController.Phase.FINISHED and (shift.shift_number == 1 or not intro_complete)
+
+func intro_lines() -> Array[String]:
+	var definition := shift.current_definition()
+	return definition.intro if definition != null and not definition.intro.is_empty() else INTRO
 
 func ringing() -> bool:
 	return (shift.closing_call_pending and not closing_answered) or (active() and not answered)
@@ -80,7 +84,7 @@ func visit(item: String) -> void:
 func advance() -> void:
 	if not active() or not answered or intro_complete:
 		return
-	if page < INTRO.size() - 1:
+	if page < intro_lines().size() - 1:
 		page += 1
 	else:
 		intro_complete = true
@@ -100,7 +104,7 @@ func phone_text() -> String:
 	if not active():
 		return "Линия свободна. Инструктаж завершён. Управление лифтом — на отдельном пульте."
 	if not intro_complete:
-		return INTRO[page]
+		return intro_lines()[page]
 	return "Диспетчер: " + guidance()
 
 func guidance() -> String:
@@ -122,7 +126,7 @@ func guidance() -> String:
 		ShiftController.Phase.INSPECTION:
 			if shift.elevator.awaiting_open:
 				return "Двери открываются. Дождитесь полного открытия."
-			return "Откройте CRT: сравните вид груза, количество ящиков и массу с заявкой." if not monitor_seen else "Сверьте все три условия. На пульте выберите «Допустить» или «Отклонить»."
+			return "Откройте телевизор: сравните знаки на ящиках со знаком в заявке, посчитайте ящики и проверьте массу." if not monitor_seen else "Сверьте все три условия. На пульте выберите «Допустить» или «Отклонить»."
 		ShiftController.Phase.RESOLVED:
 			return "Дождитесь завершения доставки или возврата." if shift.elevator.state != ElevatorController.State.IDLE else "Первая проверка завершена. Нажмите «Следующая заявка»; дальше работайте самостоятельно."
 	return ""

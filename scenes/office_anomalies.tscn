@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/office_anomalies.gd" id="script"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-001.ogg" id="step0"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-002.ogg" id="step1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-003.ogg" id="step2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-004.ogg" id="step3"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-005.ogg" id="step4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-006.ogg" id="step5"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-007.ogg" id="step6"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-008.ogg" id="step7"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-009.ogg" id="step8"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-010.ogg" id="step9"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-011.ogg" id="step10"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-012.ogg" id="step11"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-013.ogg" id="step12"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-014.ogg" id="step13"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-015.ogg" id="step14"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-016.ogg" id="step15"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-017.ogg" id="step16"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-018.ogg" id="step17"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-019.ogg" id="step18"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-020.ogg" id="step19"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-021.ogg" id="step20"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/tiles/Steps_tiles-022.ogg" id="step21"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/door_knock.wav" id="door_knock"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/door_handle.wav" id="door_handle"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/door_rattle_1.wav" id="door_rattle_1"]
+[ext_resource type="AudioStream" path="res://assets/sounds/anomalies/door_rattle_2.wav" id="door_rattle_2"]
+
+[node name="OfficeAnomalies" type="Node"]
+process_mode = 1
+script = ExtResource("script")
+footsteps = Array[AudioStream]([ExtResource("step0"), ExtResource("step1"), ExtResource("step2"), ExtResource("step3"), ExtResource("step4"), ExtResource("step5"), ExtResource("step6"), ExtResource("step7"), ExtResource("step8"), ExtResource("step9"), ExtResource("step10"), ExtResource("step11"), ExtResource("step12"), ExtResource("step13"), ExtResource("step14"), ExtResource("step15"), ExtResource("step16"), ExtResource("step17"), ExtResource("step18"), ExtResource("step19"), ExtResource("step20"), ExtResource("step21")])
+knock_sound = ExtResource("door_knock")
+handle_sound = ExtResource("door_handle")
+rattle_sounds = Array[AudioStream]([ExtResource("door_rattle_1"), ExtResource("door_rattle_2")])

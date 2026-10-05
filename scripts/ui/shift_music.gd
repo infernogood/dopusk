@@ -18,6 +18,10 @@ func _ready() -> void:
 	player = AudioStreamPlayer.new()
 	player.name = "EndShiftPlayer"
 	add_child(player)
+	player.finished.connect(func() -> void:
+		if started and player.stream != null:
+			player.play()
+	)
 	loop_player = AudioStreamPlayer.new()
 	loop_player.name = "AmbientLoopPlayer"
 	add_child(loop_player)
@@ -33,14 +37,24 @@ func _ready() -> void:
 func _start_loop() -> void:
 	if ambient_loop == null:
 		return
-	var stream := ambient_loop.duplicate() as AudioStream
-	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
-	elif stream is AudioStreamMP3:
-		(stream as AudioStreamMP3).loop = true
-	loop_player.stream = stream
+	loop_player.stream = _looping_stream(ambient_loop)
 	loop_player.volume_db = loop_volume_db
 	loop_player.play()
+
+func _looping_stream(source: AudioStream) -> AudioStream:
+	var stream := source.duplicate() as AudioStream
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+		(stream as AudioStreamOggVorbis).loop_offset = 0.0
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+		(stream as AudioStreamMP3).loop_offset = 0.0
+	elif stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(source.get_length() * wav.mix_rate)
+	return stream
 
 func _on_shift_changed() -> void:
 	if started or end_shift_track == null or shift.requests.is_empty():
@@ -48,7 +62,7 @@ func _on_shift_changed() -> void:
 	if shift.index + 1 < start_request:
 		return
 	started = true
-	player.stream = end_shift_track
+	player.stream = _looping_stream(end_shift_track)
 	player.volume_db = -60.0 if fade_seconds > 0.0 else volume_db
 	player.play()
 	if fade_seconds > 0.0:
