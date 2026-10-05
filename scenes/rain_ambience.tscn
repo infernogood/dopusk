@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://bccgsbr0hxt6t"]
 
-[ext_resource type="AudioStream" uid="uid://cgowdydoj8hvl" path="res://assets/sounds/rain_roof.mp3" id="rain"]
+[ext_resource type="AudioStream" path="res://assets/sounds/rain_inside_light.wav" id="rain"]
 [ext_resource type="Script" uid="uid://cauxxkty8ww2e" path="res://scripts/props/rain_ambience.gd" id="script"]
 
 [node name="RainAmbience" type="AudioStreamPlayer3D"]

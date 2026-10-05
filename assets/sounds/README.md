@@ -25,9 +25,9 @@
 
 # Звук дождя
 
-rain_roof.mp3 — предоставленный пользователем файл Rain-falling-and-hitting-concrete-and-plastic-roof-sound-effect.mp3.
+В основной сцене используется `rain_outside_light.wav`, назначенный пользователем на RainAmbience. В сцене `rain_ambience.tscn` базовым звуком остаётся `rain_inside_light.wav` — предоставленный файл `WE Light Inside Rain 1.wav` из Weather Elements Freebie. Оба WAV длятся около 60 секунд. Прежний `rain_roof.mp3` сохранён в проекте.
 
-В main.tscn RainAmbience расположен за правой стеной комнаты в (4.35, 1.75, 1.90), со стороны будущего окна. AudioStreamPlayer3D зацикливает локальную копию MP3, учитывает положение/ориентацию камеры и расстояние. Фильтр высоких частот слегка приглушает звук для эффекта стены; динамическая акустическая окклюзия не моделируется.
+В main.tscn RainAmbience расположен за правой стеной комнаты в (4.35, 1.75, 0.422914), со стороны окна. AudioStreamPlayer3D зацикливает локальную копию WAV, учитывает положение/ориентацию камеры и расстояние. Скрипт также поддерживает MP3 и OGG. Фильтр высоких частот слегка приглушает звук для эффекта стены; динамическая акустическая окклюзия не моделируется.
 
 Настройки доступны в scenes/rain_ambience.tscn: Stream (замена файла), Volume Db (−18), Unit Size (3 м), Max Distance (12 м), Panning Strength (1.3), Attenuation Filter Cutoff Hz (3500 Гц), Attenuation Filter Db (−8). Положение меняется в main.tscn после размещения окна.
 

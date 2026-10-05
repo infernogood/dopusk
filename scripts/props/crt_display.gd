@@ -13,6 +13,10 @@ extends Node
 @export var screen_position := Vector3(0.0, 0.3023, 0.267)
 @export var feed_target := Vector3(0.0, 0.55, 0.55)
 @export_range(1, 30) var feed_fps: int = 12
+@export_range(0.0, 1.0, 0.05) var cargo_glitch_seconds: float = 0.4
+var video_material: ShaderMaterial
+var glitch_remaining: float = 0.0
+var glitch_elapsed: float = 0.0
 var screen_viewport: SubViewport
 var feed_viewport: SubViewport
 var cabin: Node3D
@@ -29,6 +33,7 @@ func _ready() -> void:
 	_build_screen()
 	shift.changed.connect(refresh)
 	shift.elevator.changed.connect(refresh)
+	shift.restarted.connect(_clear_glitch)
 	refresh()
 
 func _build_feed() -> void:
@@ -48,6 +53,7 @@ func _build_feed() -> void:
 	camera.look_at(feed_target)
 	cargo = Node3D.new()
 	cargo.name = "Cargo"
+	cargo.visible = false
 	cabin.add_child(cargo)
 
 func _build_screen() -> void:
@@ -68,7 +74,7 @@ func _build_screen() -> void:
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_SCALE
 	background.add_child(image)
-	var video_material := ShaderMaterial.new()
+	video_material = ShaderMaterial.new()
 	video_material.shader = preload("res://shaders/crt_feed.gdshader")
 	image.material = video_material
 	# Small local backing leaves the cargo image unobstructed.
@@ -123,11 +129,39 @@ func _label(parent: Node, position: Vector2, size: Vector2, font_size: int) -> L
 	return label
 
 func _process(delta: float) -> void:
+	if glitch_remaining > 0.0:
+		glitch_elapsed += delta
+		glitch_remaining = maxf(0.0, glitch_remaining - delta)
+		if glitch_remaining == 0.0:
+			_clear_glitch()
+		else:
+			# Hold the noise briefly to cover the first refreshed cargo frame.
+			var strength := clampf(glitch_remaining / (cargo_glitch_seconds * 0.75), 0.0, 1.0)
+			video_material.set_shader_parameter("glitch_strength", strength)
+			video_material.set_shader_parameter("glitch_clock", glitch_elapsed)
 	elapsed += delta
 	if elapsed < 1.0 / feed_fps:
 		return
 	elapsed = 0.0
 	feed_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if glitch_remaining == 0.0:
+		screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _start_glitch() -> void:
+	if cargo_glitch_seconds <= 0.0:
+		_clear_glitch()
+		return
+	glitch_remaining = cargo_glitch_seconds
+	glitch_elapsed = 0.0
+	video_material.set_shader_parameter("glitch_strength", 1.0)
+	video_material.set_shader_parameter("glitch_clock", 0.0)
+	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+func _clear_glitch() -> void:
+	glitch_remaining = 0.0
+	glitch_elapsed = 0.0
+	video_material.set_shader_parameter("glitch_strength", 0.0)
+	video_material.set_shader_parameter("glitch_clock", 0.0)
 	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func refresh() -> void:
@@ -136,8 +170,12 @@ func refresh() -> void:
 		displayed_request = request
 		_rebuild_cargo(request)
 	var has_data := request != null and shift.phase in [ShiftController.Phase.INSPECTION, ShiftController.Phase.RESOLVED]
-	# Cargo is already in the cabin when the doors begin opening.
-	cargo.visible = request != null and shift.elevator.state in [ElevatorController.State.ARRIVED, ElevatorController.State.DELIVERING]
+	# Reveal the arriving cargo after the doors have finished opening.
+	var cargo_arrived := shift.elevator.state == ElevatorController.State.ARRIVED and not shift.elevator.awaiting_open
+	var show_cargo := request != null and (cargo_arrived or shift.elevator.state == ElevatorController.State.DELIVERING)
+	if cargo.visible != show_cargo:
+		_start_glitch()
+		cargo.visible = show_cargo
 	heading.text = "ЛИФТ 01\nКАМЕРА 1"
 	if request == null:
 		status_label.text = "СМЕНА ЗАВЕРШЕНА / ЛИФТ СВОБОДЕН"
@@ -162,7 +200,8 @@ func refresh() -> void:
 			cargo_label.text = "№ %s\nОжидание груза…" % request.request_id
 			mass_value.text = "— КГ"
 	feed_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if glitch_remaining == 0.0:
+		screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _rebuild_cargo(request: CargoRequest) -> void:
 	for child in cargo.get_children():
