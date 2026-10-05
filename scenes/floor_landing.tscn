@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/floor_landing.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/data/floor_landing_profile.gd" id="profile_type"]
+[ext_resource type="Resource" path="res://resources/floors/basement.tres" id="basement"]
+[ext_resource type="Resource" path="res://resources/floors/ground.tres" id="ground"]
+[ext_resource type="Resource" path="res://resources/floors/workshop.tres" id="workshop"]
+[ext_resource type="Resource" path="res://resources/floors/equipment.tres" id="equipment"]
+[ext_resource type="Resource" path="res://resources/floors/archive.tres" id="archive"]
+[ext_resource type="Resource" path="res://resources/floors/supply.tres" id="supply"]
+[ext_resource type="Resource" path="res://resources/floors/laboratory.tres" id="laboratory"]
+[ext_resource type="Resource" path="res://resources/floors/technical.tres" id="technical"]
+
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(4.8, 4)
+[sub_resource type="BoxMesh" id="back"]
+size = Vector3(5, 2.9, 0.1)
+[sub_resource type="BoxMesh" id="side"]
+size = Vector3(0.1, 2.9, 4)
+[sub_resource type="BoxMesh" id="ceiling"]
+size = Vector3(5, 0.1, 4)
+[sub_resource type="BoxMesh" id="lamp"]
+size = Vector3(0.8, 0.025, 0.25)
+
+[node name="FloorLanding" type="Node3D"]
+script = ExtResource("script")
+profiles = Array[ExtResource("profile_type")]([ExtResource("basement"), ExtResource("ground"), ExtResource("workshop"), ExtResource("equipment"), ExtResource("archive"), ExtResource("supply"), ExtResource("laboratory"), ExtResource("technical")])
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.004, 3.5)
+mesh = SubResource("floor")
+[node name="BackWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.45, 5.55)
+mesh = SubResource("back")
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(-2.45, 1.45, 3.5)
+mesh = SubResource("side")
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(2.45, 1.45, 3.5)
+mesh = SubResource("side")
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.95, 3.5)
+mesh = SubResource("ceiling")
+[node name="CeilingLamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.88, 3.1)
+mesh = SubResource("lamp")
+[node name="LandingLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.55, 2.7)
+omni_range = 4.5
+shadow_enabled = true

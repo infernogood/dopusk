@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CargoRequest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cargo_request.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+request_id = "008"
+sender = "Технический отдел"
+floor_number = 6
+expected_type = "Приборы"
+expected_count = 4
+min_mass = 30
+max_mass = 50
+actual_type = "Приборы"
+actual_count = 5
+actual_mass = 58

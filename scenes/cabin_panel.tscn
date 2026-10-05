@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/CabinPanel.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/props/cabin_panel.gd" id="script"]
+
+[node name="CabinPanel" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Model" parent="." instance=ExtResource("model")]

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CargoRequest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cargo_request.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+request_id = "006"
+sender = "Хранилище"
+floor_number = -1
+expected_type = "Документы"
+expected_count = 6
+min_mass = 20
+max_mass = 35
+actual_type = "Документы"
+actual_count = 6
+actual_mass = 35

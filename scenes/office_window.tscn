@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/OfficeWindow.glb" id="window"]
+[ext_resource type="Texture2D" path="res://assets/textures/window/night_building.png" id="night"]
+
+[sub_resource type="StandardMaterial3D" id="outside_material"]
+shading_mode = 0
+albedo_texture = ExtResource("night")
+texture_filter = 0
+uv1_scale = Vector3(3, 2, 1)
+
+[sub_resource type="BoxMesh" id="outside_cube"]
+size = Vector3(2.2, 2.4, 1.2)
+flip_faces = true
+material = SubResource("outside_material")
+
+[node name="OfficeWindow" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("window")]
+
+[node name="ExteriorCube" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, -0.68)
+mesh = SubResource("outside_cube")
+cast_shadow = 0
+
+[node name="WindowLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.05, 0.28)
+light_color = Color(0.34, 0.49, 0.7, 1)
+light_energy = 0.18
+omni_range = 2.0

@@ -1,0 +1,235 @@
+[gd_scene format=3 uid="uid://wgg77y5xgubv"]
+
+[ext_resource type="PackedScene" uid="uid://dcevnpnqwfu8j" path="res://assets/models/room.glb" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://dn3hxcb3km3gh" path="res://assets/models/Monitor.glb" id="2_sugp2"]
+[ext_resource type="PackedScene" uid="uid://bnwskimooh7qe" path="res://assets/models/Phone.glb" id="3_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://dwp4yuu2520hi" path="res://assets/models/Desk.glb" id="4_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://lhewgh5fs3nh" path="res://assets/models/RequestPaper.glb" id="5_tefeu"]
+[ext_resource type="PackedScene" uid="uid://wcag2d4xxay8" path="res://assets/models/OfficeChairPlayer.glb" id="41_5poiv"]
+[ext_resource type="PackedScene" uid="uid://c7x07s60ie7o" path="res://assets/models/OfficeChairDecor.glb" id="42_chjal"]
+[ext_resource type="PackedScene" uid="uid://80jqb10b0ot8" path="res://assets/models/OfficeDoor.glb" id="43_cjqg0"]
+[ext_resource type="AudioStream" uid="uid://cn4n4274kyryd" path="res://assets/music/Five_Loop_01.ogg" id="ambient_loop"]
+[ext_resource type="PackedScene" uid="uid://b8xovq5o3565e" path="res://assets/models/boxes/Box1.glb" id="cargo_box"]
+[ext_resource type="PackedScene" uid="uid://4tiekm5sfyap" path="res://assets/models/boxes/Box2.glb" id="cargo_box2"]
+[ext_resource type="PackedScene" uid="uid://o08td75eoh0a" path="res://assets/models/boxes/Box3.glb" id="cargo_box3"]
+[ext_resource type="PackedScene" uid="uid://cyfwgb75jqwcq" path="res://assets/models/boxes/Box4.glb" id="cargo_box4"]
+[ext_resource type="PackedScene" uid="uid://j8lvkadmvisp" path="res://assets/models/boxes/Box5.glb" id="cargo_box5"]
+[ext_resource type="PackedScene" uid="uid://dyw7ey038242h" path="res://assets/models/RequestClipboard.glb" id="clipboard"]
+[ext_resource type="Script" uid="uid://cmn01ry1wtgbk" path="res://scripts/props/crt_display.gd" id="crt_display"]
+[ext_resource type="Script" uid="uid://c5i4qevv3rel1" path="res://scripts/interaction/desk_camera.gd" id="desk_camera"]
+[ext_resource type="PackedScene" uid="uid://dl5hk7k1u23bt" path="res://scenes/elevator.tscn" id="elevator_feed"]
+[ext_resource type="AudioStream" uid="uid://nj46vf0bmlfh" path="res://assets/music/five.mp3" id="end_music"]
+[ext_resource type="PackedScene" uid="uid://cgc1x4x7mve0h" path="res://scenes/fax.tscn" id="fax"]
+[ext_resource type="Script" uid="uid://gbw3l244qpww" path="res://scripts/interaction/interaction_controller.gd" id="interaction"]
+[ext_resource type="Script" uid="uid://bye0j1tdt6cjh" path="res://scripts/gameplay/elevator_controller.gd" id="lift"]
+[ext_resource type="Script" uid="uid://b062oth14kmgx" path="res://scripts/main.gd" id="main"]
+[ext_resource type="Script" uid="uid://cmxph2kv7nbvo" path="res://scripts/ui/shift_music.gd" id="music_script"]
+[ext_resource type="PackedScene" path="res://scenes/office_window.tscn" id="office_window"]
+[ext_resource type="PackedScene" uid="uid://or5j3wgvnc6c" path="res://scenes/elevator_panel.tscn" id="panel_scene"]
+[ext_resource type="Script" uid="uid://dtn2jlmelxkgv" path="res://scripts/props/request_paper.gd" id="paper_display"]
+[ext_resource type="Script" uid="uid://28sdopjstmig" path="res://scripts/gameplay/phone_tutorial.gd" id="phone_tutorial"]
+[ext_resource type="PackedScene" path="res://scenes/effects/pp_stack.tscn" id="psx_stack"]
+[ext_resource type="Resource" path="res://resources/requests/request_001.tres" id="r1"]
+[ext_resource type="Resource" path="res://resources/requests/request_002.tres" id="r2"]
+[ext_resource type="Resource" path="res://resources/requests/request_003.tres" id="r3"]
+[ext_resource type="Resource" path="res://resources/requests/request_004.tres" id="r4"]
+[ext_resource type="Resource" path="res://resources/requests/request_005.tres" id="r5"]
+[ext_resource type="Resource" path="res://resources/requests/request_006.tres" id="r6"]
+[ext_resource type="Resource" path="res://resources/requests/request_007.tres" id="r7"]
+[ext_resource type="Resource" path="res://resources/requests/request_008.tres" id="r8"]
+[ext_resource type="PackedScene" uid="uid://bccgsbr0hxt6t" path="res://scenes/rain_ambience.tscn" id="rain_ambience"]
+[ext_resource type="Script" uid="uid://ctpktr2fwglio" path="res://scripts/data/cargo_request.gd" id="request"]
+[ext_resource type="PackedScene" uid="uid://c7nm3448q5qx1" path="res://scenes/room_lamp.tscn" id="room_lamp"]
+[ext_resource type="ArrayMesh" path="res://resources/room_window_mesh.tres" id="room_window_mesh"]
+[ext_resource type="Resource" path="res://resources/rules/standard.tres" id="rules"]
+[ext_resource type="Script" uid="uid://cid2e3x17wjxs" path="res://scripts/gameplay/shift_controller.gd" id="shift"]
+[ext_resource type="Script" uid="uid://c1kx6rlxpptrh" path="res://scripts/ui/sound_feedback.gd" id="sound"]
+[ext_resource type="Script" uid="uid://cnn5qbmbu53ke" path="res://scripts/ui/operator_ui.gd" id="ui"]
+
+[sub_resource type="BoxShape3D" id="monitor_hit"]
+size = Vector3(0.52, 0.48, 0.4)
+
+[sub_resource type="BoxShape3D" id="phone_hit"]
+size = Vector3(0.32, 0.18, 0.28)
+
+[sub_resource type="BoxShape3D" id="paper_hit"]
+size = Vector3(0.46, 0.05, 0.69)
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.025, 0.03, 0.035, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.51, 0.46, 1)
+ambient_light_energy = 0.06
+
+[node name="Main" type="Node3D" unique_id=609490402]
+process_mode = 3
+script = ExtResource("main")
+
+[node name="room" parent="." unique_id=1475608403 instance=ExtResource("1_o5qli")]
+
+[node name="Cube" parent="room" index="0" unique_id=1657778291]
+mesh = ExtResource("room_window_mesh")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1395707986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.055, 1.325, 2.297)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=322829616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.29984, 1.83049, 1.33214)
+visible = false
+light_color = Color(1, 1, 0.858824, 1)
+light_energy = 0.238
+omni_range = 7.349
+
+[node name="Monitor" parent="." unique_id=1593647290 instance=ExtResource("2_sugp2")]
+transform = Transform3D(0.953725, 0, 0.300681, 0, 1, 0, -0.300681, 0, 0.953725, 1.54658, 0.889631, 1.10676)
+
+[node name="InteractionArea" type="Area3D" parent="Monitor" unique_id=1396511543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+collision_layer = 2
+collision_mask = 0
+metadata/item = "Монитор"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Monitor/InteractionArea" unique_id=35293252]
+shape = SubResource("monitor_hit")
+
+[node name="Phone" parent="." unique_id=495519829 instance=ExtResource("3_jyhfs")]
+transform = Transform3D(0.964893, 0, -0.262642, 0, 1, 0, 0.262642, 0, 0.964893, 2.36263, 0.895577, 1.22433)
+
+[node name="InteractionArea" type="Area3D" parent="Phone" unique_id=1445840402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+collision_layer = 2
+collision_mask = 0
+metadata/item = "Телефон"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Phone/InteractionArea" unique_id=300637507]
+shape = SubResource("phone_hit")
+
+[node name="Desk" parent="." unique_id=191520659 instance=ExtResource("4_tbgi4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25684, 0, 1.40806)
+
+[node name="RequestPaper" parent="." unique_id=699423781 instance=ExtResource("5_tefeu")]
+transform = Transform3D(0.582364, 0, 0.388396, 0, 0.7, 0, -0.388396, 0, 0.582364, 1.52895, 0.899168, 1.68448)
+
+[node name="Holder" parent="RequestPaper" unique_id=1471943417 instance=ExtResource("clipboard")]
+
+[node name="InteractionArea" type="Area3D" parent="RequestPaper" unique_id=19639051]
+collision_layer = 2
+collision_mask = 0
+metadata/item = "Заявка"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RequestPaper/InteractionArea" unique_id=346107011]
+shape = SubResource("paper_hit")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=3812028]
+environment = SubResource("environment")
+
+[node name="ElevatorController" type="Node" parent="." unique_id=1014248656]
+process_mode = 1
+script = ExtResource("lift")
+
+[node name="ShiftController" type="Node" parent="." unique_id=2113527270 node_paths=PackedStringArray("elevator")]
+process_mode = 1
+script = ExtResource("shift")
+requests = Array[ExtResource("request")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])
+rules = ExtResource("rules")
+elevator = NodePath("../ElevatorController")
+request_from_fax = true
+finish_with_phone = true
+
+[node name="InteractionController" type="Node" parent="." unique_id=1125062788 node_paths=PackedStringArray("camera")]
+process_mode = 1
+script = ExtResource("interaction")
+camera = NodePath("../Camera3D")
+
+[node name="OperatorUI" type="CanvasLayer" parent="." unique_id=546787002 node_paths=PackedStringArray("shift", "panel")]
+layer = 2
+script = ExtResource("ui")
+shift = NodePath("../ShiftController")
+panel = NodePath("../ElevatorPanel")
+
+[node name="SoundFeedback" type="Node" parent="." unique_id=2003630329 node_paths=PackedStringArray("shift", "elevator")]
+process_mode = 1
+script = ExtResource("sound")
+shift = NodePath("../ShiftController")
+elevator = NodePath("../ElevatorController")
+
+[node name="DeskCamera" type="Node" parent="." unique_id=2061078238 node_paths=PackedStringArray("camera", "paper", "monitor", "phone", "fax", "panel")]
+process_mode = 1
+script = ExtResource("desk_camera")
+camera = NodePath("../Camera3D")
+paper = NodePath("../RequestPaper")
+monitor = NodePath("../Monitor")
+phone = NodePath("../Phone")
+fax = NodePath("../Fax")
+panel = NodePath("../ElevatorPanel")
+
+[node name="RequestPaperDisplay" type="Node" parent="." unique_id=1228140982 node_paths=PackedStringArray("paper", "shift", "camera", "operator_ui")]
+process_mode = 1
+script = ExtResource("paper_display")
+paper = NodePath("../RequestPaper")
+shift = NodePath("../ShiftController")
+camera = NodePath("../Camera3D")
+operator_ui = NodePath("../OperatorUI")
+
+[node name="CRTDisplay" type="Node" parent="." unique_id=1074616598 node_paths=PackedStringArray("monitor", "shift")]
+process_mode = 1
+script = ExtResource("crt_display")
+monitor = NodePath("../Monitor")
+shift = NodePath("../ShiftController")
+elevator_scene = ExtResource("elevator_feed")
+box_scene = ExtResource("cargo_box")
+spare_parts_scene = ExtResource("cargo_box2")
+documents_scene = ExtResource("cargo_box3")
+instruments_scene = ExtResource("cargo_box4")
+tools_scene = ExtResource("cargo_box5")
+
+[node name="PSXPostProcess" parent="." unique_id=1082955876 node_paths=PackedStringArray("operator_ui") instance=ExtResource("psx_stack")]
+operator_ui = NodePath("../OperatorUI")
+
+[node name="ElevatorPanel" parent="." unique_id=946583880 node_paths=PackedStringArray("shift") instance=ExtResource("panel_scene")]
+process_mode = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.08, 0.901, 1.68)
+shift = NodePath("../ShiftController")
+
+[node name="RoomLamp" parent="." unique_id=1502112661 instance=ExtResource("room_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.28796, 2.5919, 1.31373)
+
+[node name="ShiftMusic" type="Node" parent="." unique_id=1816729855 node_paths=PackedStringArray("shift")]
+process_mode = 1
+script = ExtResource("music_script")
+shift = NodePath("../ShiftController")
+ambient_loop = ExtResource("ambient_loop")
+end_shift_track = ExtResource("end_music")
+
+[node name="RainAmbience" parent="." unique_id=334622448 instance=ExtResource("rain_ambience")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 1.75, 0.422914)
+
+[node name="PhoneTutorial" type="Node" parent="." unique_id=514227441 node_paths=PackedStringArray("shift", "ui", "phone")]
+process_mode = 1
+script = ExtResource("phone_tutorial")
+shift = NodePath("../ShiftController")
+ui = NodePath("../OperatorUI")
+phone = NodePath("../Phone")
+
+[node name="Fax" parent="." unique_id=1345668764 node_paths=PackedStringArray("shift", "tutorial", "paper_display", "paper", "ui") instance=ExtResource("fax")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.76, 0.8912, 1.45)
+shift = NodePath("../ShiftController")
+tutorial = NodePath("../PhoneTutorial")
+paper_display = NodePath("../RequestPaperDisplay")
+paper = NodePath("../RequestPaper")
+ui = NodePath("../OperatorUI")
+
+[node name="OfficeChairPlayer" parent="." unique_id=1537589437 instance=ExtResource("41_5poiv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0515478, 0, 2.3001807)
+
+[node name="OfficeChairDecor" parent="." unique_id=266016911 instance=ExtResource("42_chjal")]
+transform = Transform3D(0.034899496, 0, -0.99939084, 0, 1, 0, 0.99939084, 0, 0.034899496, -0.41616, 0, -0.98347306)
+
+[node name="OfficeDoor2" parent="." unique_id=1399390465 instance=ExtResource("43_cjqg0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.0126333, 0, 0.2)
+
+[node name="OfficeWindow" parent="." unique_id=2005270461 instance=ExtResource("office_window")]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 3.98, 1.05, 0.25)
+
+[editable path="room"]

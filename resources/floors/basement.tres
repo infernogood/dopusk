@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://dvw2xbdvrdmgl"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://x2lse2r0wqxc" path="res://assets/textures/floors/concrete.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.46, 0.5, 0.44, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.98
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+floor_number = -1
+title = "Подвал"
+floor_material = SubResource("material")
+wall_color = Color(0.368, 0.4, 0.352, 1)
+light_color = Color(0.68, 0.81, 0.69, 1)
+light_energy = 0.55

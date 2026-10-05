@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://bba1efyr47mu0"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://cgoydroltheu6" path="res://assets/textures/floors/tile.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.75, 0.79, 0.81, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.16
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+floor_number = 5
+title = "Лаборатория"
+floor_material = SubResource("material")
+wall_color = Color(0.6, 0.632, 0.648, 1)
+light_color = Color(0.71, 0.88, 1, 1)
+light_energy = 1.3

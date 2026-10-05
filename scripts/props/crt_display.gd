@@ -1,0 +1,209 @@
+class_name CRTDisplay
+extends Node
+
+@export var monitor: Node3D
+@export var shift: ShiftController
+@export var elevator_scene: PackedScene
+@export var box_scene: PackedScene
+@export var spare_parts_scene: PackedScene
+@export var documents_scene: PackedScene
+@export var instruments_scene: PackedScene
+@export var tools_scene: PackedScene
+@export var screen_size := Vector2(0.468, 0.37)
+@export var screen_position := Vector3(0.0, 0.3023, 0.267)
+@export var feed_target := Vector3(0.0, 0.55, 0.55)
+@export_range(1, 30) var feed_fps: int = 12
+var screen_viewport: SubViewport
+var feed_viewport: SubViewport
+var cabin: Node3D
+var cargo: Node3D
+var heading: Label
+var status_label: Label
+var cargo_label: Label
+var mass_value: Label
+var elapsed: float = 0.0
+var displayed_request: CargoRequest
+
+func _ready() -> void:
+	_build_feed()
+	_build_screen()
+	shift.changed.connect(refresh)
+	shift.elevator.changed.connect(refresh)
+	refresh()
+
+func _build_feed() -> void:
+	feed_viewport = SubViewport.new()
+	feed_viewport.name = "ElevatorFeed"
+	feed_viewport.size = Vector2i(640, 506)
+	feed_viewport.own_world_3d = true
+	feed_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(feed_viewport)
+	cabin = elevator_scene.instantiate() as Node3D
+	feed_viewport.add_child(cabin)
+	shift.elevator.bind_doors(cabin.get_node("ElevatorDoors") as ElevatorDoors)
+	(cabin.get_node("CabinPanel") as CabinPanelDisplay).bind_shift(shift)
+	(cabin.get_node("FloorLanding") as FloorLanding).bind_shift(shift)
+	var camera := cabin.get_node("Camera3D") as Camera3D
+	camera.current = true
+	camera.look_at(feed_target)
+	cargo = Node3D.new()
+	cargo.name = "Cargo"
+	cabin.add_child(cargo)
+
+func _build_screen() -> void:
+	screen_viewport = SubViewport.new()
+	screen_viewport.name = "CRTViewport"
+	screen_viewport.size = Vector2i(960, 760)
+	screen_viewport.disable_3d = true
+	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(screen_viewport)
+	var background := ColorRect.new()
+	background.size = Vector2(960, 760)
+	background.color = Color("071915")
+	screen_viewport.add_child(background)
+	var image := TextureRect.new()
+	image.name = "CameraImage"
+	image.size = Vector2(960, 760)
+	image.texture = feed_viewport.get_texture()
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_SCALE
+	background.add_child(image)
+	var video_material := ShaderMaterial.new()
+	video_material.shader = preload("res://shaders/crt_feed.gdshader")
+	image.material = video_material
+	# Small local backing leaves the cargo image unobstructed.
+	_backing(background, Rect2(20, 18, 380, 128))
+	heading = _label(background, Vector2(32, 20), Vector2(360, 120), 42)
+	status_label = _label(background, Vector2(32, 152), Vector2(890, 104), 36)
+	cargo_label = _label(background, Vector2(445, 22), Vector2(490, 160), 38)
+	cargo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var mass_card := _backing(background, Rect2(24, 640, 610, 96))
+	var accent := ColorRect.new()
+	accent.size = Vector2(3, 96)
+	accent.color = Color("b5bd76")
+	mass_card.add_child(accent)
+	_label(mass_card, Vector2(15, 16), Vector2(220, 70), 48).text = "МАССА:"
+	mass_value = _label(mass_card, Vector2(243, 12), Vector2(350, 76), 54)
+	mass_value.add_theme_color_override("font_color", Color("ff7157"))
+	var surface := MeshInstance3D.new()
+	surface.name = "CRTScreen"
+	var quad := QuadMesh.new()
+	quad.size = screen_size
+	surface.mesh = quad
+	surface.position = screen_position
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_texture = screen_viewport.get_texture()
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	surface.material_override = material
+	monitor.add_child(surface)
+
+func _backing(parent: Node, rect: Rect2) -> ColorRect:
+	var backing := ColorRect.new()
+	backing.position = rect.position
+	backing.size = rect.size
+	backing.color = Color(0.015, 0.025, 0.035, 0.64)
+	parent.add_child(backing)
+	return backing
+
+func _label(parent: Node, position: Vector2, size: Vector2, font_size: int) -> Label:
+	var label := Label.new()
+	label.position = position
+	label.size = size
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["DejaVu Sans Mono", "Noto Sans Mono", "monospace"])
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("cce5e7"))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	parent.add_child(label)
+	return label
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	if elapsed < 1.0 / feed_fps:
+		return
+	elapsed = 0.0
+	feed_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func refresh() -> void:
+	var request := shift.current_request()
+	if request != displayed_request:
+		displayed_request = request
+		_rebuild_cargo(request)
+	var has_data := request != null and shift.phase in [ShiftController.Phase.INSPECTION, ShiftController.Phase.RESOLVED]
+	# Cargo is already in the cabin when the doors begin opening.
+	cargo.visible = request != null and shift.elevator.state in [ElevatorController.State.ARRIVED, ElevatorController.State.DELIVERING]
+	heading.text = "ЛИФТ 01\nКАМЕРА 1"
+	if request == null:
+		status_label.text = "СМЕНА ЗАВЕРШЕНА / ЛИФТ СВОБОДЕН"
+		cargo_label.text = ""
+		mass_value.text = "— КГ"
+	else:
+		var states := ["ОЖИДАНИЕ ВЫЗОВА", "ЛИФТ В ДВИЖЕНИИ", "ГРУЗ ПРИБЫЛ", "ДОСТАВКА ГРУЗА"]
+		if shift.elevator.state == ElevatorController.State.ARRIVED and shift.phase == ShiftController.Phase.WAITING_FOR_CARGO:
+			states[ElevatorController.State.ARRIVED] = "ДВЕРИ ОТКРЫВАЮТСЯ"
+		if shift.phase == ShiftController.Phase.RESOLVED:
+			var allowed := shift.elevator.destination == ElevatorController.Destination.RECEIVER
+			if shift.elevator.state == ElevatorController.State.IDLE:
+				states[ElevatorController.State.IDLE] = "ДОСТАВЛЕН ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАЩЁН ОТПРАВИТЕЛЮ"
+			else:
+				states[ElevatorController.State.DELIVERING] = "ДОСТАВКА ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАТ ОТПРАВИТЕЛЮ"
+		var prefix := "№ " + request.request_id if shift.phase == ShiftController.Phase.RESOLVED else "ЭТАЖ %d" % request.floor_number
+		status_label.text = "%s / %s" % [prefix, states[shift.elevator.state]]
+		if has_data:
+			cargo_label.text = "№ %s\n%s\nМЕСТ: %d" % [request.request_id, request.actual_type, request.actual_count]
+			mass_value.text = "%.1f КГ" % request.actual_mass
+		else:
+			cargo_label.text = "№ %s\nОжидание груза…" % request.request_id
+			mass_value.text = "— КГ"
+	feed_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	screen_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _rebuild_cargo(request: CargoRequest) -> void:
+	for child in cargo.get_children():
+		cargo.remove_child(child)
+		child.queue_free()
+	if request == null:
+		return
+	var model: PackedScene = {
+		"Оборудование": box_scene,
+		"Запчасти": spare_parts_scene,
+		"Документы": documents_scene,
+		"Приборы": instruments_scene,
+		"Инструменты": tools_scene,
+	}.get(request.actual_type, box_scene)
+	var limits: Vector3 = {
+		"Оборудование": Vector3(0.55, 0.76, 0.50),
+		"Запчасти": Vector3(0.60, 0.45, 0.50),
+		"Документы": Vector3(0.56, 0.30, 0.40),
+		"Приборы": Vector3(0.50, 0.65, 0.50),
+		"Инструменты": Vector3(0.58, 0.38, 0.40),
+	}.get(request.actual_type, Vector3(0.55, 0.76, 0.50))
+	for i in request.actual_count:
+		var place := Node3D.new()
+		place.name = "Cargo%d" % (i + 1)
+		place.set_meta("cargo_type", request.actual_type)
+		cargo.add_child(place)
+		var item := model.instantiate() as Node3D
+		place.add_child(item)
+		var bounds := _model_bounds(item)
+		var factor := minf(limits.x / bounds.size.x, minf(limits.y / bounds.size.y, limits.z / bounds.size.z))
+		item.scale *= factor
+		item.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+		place.position = Vector3(-0.48 + (i % 2) * 0.96, 0.015 + (i / 6) * 0.77, -0.20 + ((i % 6) / 2) * 0.65)
+
+func _model_bounds(model: Node3D) -> AABB:
+	var bounds := AABB()
+	var first := true
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var local_bounds: AABB = (model.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		bounds = local_bounds if first else bounds.merge(local_bounds)
+		first = false
+	assert(not first and bounds.size.x > 0 and bounds.size.y > 0 and bounds.size.z > 0, "Cargo model must contain a non-empty mesh")
+	return bounds

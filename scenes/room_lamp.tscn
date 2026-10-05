@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3 uid="uid://c7nm3448q5qx1"]
+
+[ext_resource type="PackedScene" uid="uid://j2ixie1riqp8" path="res://assets/models/RoomLamp.glb" id="model"]
+[ext_resource type="Script" uid="uid://b7b0oir6vss5w" path="res://scripts/props/room_lamp.gd" id="sway"]
+
+[node name="RoomLamp" type="Node3D"]
+process_mode = 1
+script = ExtResource("sway")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Bulb" parent="Model" index="0"]
+cast_shadow = 0
+
+[node name="DeskLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.82, 0)
+light_color = Color(1, 0.82, 0.56, 1)
+light_energy = 0.8
+shadow_enabled = true
+spot_range = 3.5
+spot_angle = 65.0
+
+[editable path="Model"]

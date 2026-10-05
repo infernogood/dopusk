@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://d1llvidt0i2te"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://cgoydroltheu6" path="res://assets/textures/floors/tile.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.7, 0.73, 0.71, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.25
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+floor_number = 2
+title = "Склад оборудования"
+floor_material = SubResource("material")
+wall_color = Color(0.56, 0.584, 0.568, 1)
+light_color = Color(0.91, 0.97, 1, 1)
+light_energy = 1.15

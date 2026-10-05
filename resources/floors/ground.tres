@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://bfnkdy046m08j"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://iwqd7b1oatg6" path="res://assets/textures/floors/linoleum.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.53, 0.51, 0.43, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.78
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+title = "Первый уровень"
+floor_material = SubResource("material")
+wall_color = Color(0.424, 0.408, 0.344, 1)
+light_color = Color(1, 0.88, 0.64, 1)

@@ -1,0 +1,68 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var scene: Node = load("res://scenes/main.tscn").instantiate()
+	scene.get_node("ShiftController").finish_with_phone = false
+	root.add_child(scene)
+	await preload("res://tests/fax_test_flow.gd").receive(scene)
+	await process_frame
+	var music: ShiftMusic = scene.get_node("ShiftMusic")
+	var shift := music.shift
+	shift.elevator.set_process(false)
+	shift.elevator.doors.animation_seconds = 0.0
+	music.fade_seconds = 0.1
+	assert(music.end_shift_track.resource_path == "res://assets/music/five.mp3")
+	assert(not music.started and not music.player.playing)
+	assert(music.loop_player.playing and music.loop_player.stream is AudioStreamOggVorbis)
+	scene._toggle_pause()
+	var loop_position := music.loop_player.get_playback_position()
+	await create_timer(0.1, true).timeout
+	assert(absf(music.loop_player.get_playback_position() - loop_position) < 0.02)
+	scene._toggle_pause()
+	for i in 8:
+		assert(music.started == (i >= 4))
+		await preload("res://tests/fax_test_flow.gd").receive(scene)
+		shift.call_elevator()
+		shift.elevator._process(4.0)
+		shift.decide(RuleEvaluator.evaluate(shift.current_request(), shift.rules).is_empty())
+		shift.elevator._process(4.0)
+		shift.next_request()
+	assert(music.started and music.player.playing)
+	assert(shift.phase == ShiftController.Phase.FINISHED)
+	var stream := music.player.stream
+	shift.changed.emit()
+	assert(music.player.stream == stream)
+	if music.fade.is_running():
+		await music.fade.finished
+	assert(is_equal_approx(music.player.volume_db, music.volume_db))
+	assert(not music.loop_player.playing and music.loop_player.stream == null)
+	scene._toggle_pause()
+	var position := music.player.get_playback_position()
+	await create_timer(0.1, true).timeout
+	assert(absf(music.player.get_playback_position() - position) < 0.02)
+	scene._restart()
+	assert(not music.started and not music.player.playing and music.fade == null)
+	assert(music.loop_player.playing)
+	# Replacing the exported resource takes effect next time music starts.
+	var replacement := AudioStreamWAV.new()
+	replacement.data = PackedByteArray([0, 0, 0, 0])
+	music.end_shift_track = replacement
+	music.start_request = 7
+	shift.index = 5
+	shift.changed.emit()
+	assert(not music.started)
+	shift.index = 6
+	shift.changed.emit()
+	assert(music.started and music.player.stream == replacement)
+	shift.restart()
+	music.end_shift_track = null
+	shift.index = 7
+	shift.changed.emit()
+	assert(not music.started)
+	print("PASS: looping ambience through 4/8, crossfade at 5/8, final screen, pause, reset, replaceable streams, timing, no end track")
+	scene.queue_free()
+	await create_timer(0.3).timeout
+	quit()

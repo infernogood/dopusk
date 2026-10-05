@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://bgyorw4ijspo7"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://x2lse2r0wqxc" path="res://assets/textures/floors/concrete.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.57, 0.51, 0.45, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.91
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+floor_number = 6
+title = "Технический этаж"
+floor_material = SubResource("material")
+wall_color = Color(0.456, 0.408, 0.36, 1)
+light_color = Color(1, 0.84, 0.64, 1)
+light_energy = 0.7

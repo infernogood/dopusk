@@ -1,0 +1,106 @@
+class_name ShiftController
+extends Node
+
+signal changed
+signal notification
+signal restarted
+
+enum Phase { REQUEST, WAITING_FOR_CARGO, INSPECTION, RESOLVED, FINISHED }
+@export var requests: Array[CargoRequest] = []
+@export var rules: CargoRules
+@export var elevator: ElevatorController
+@export var request_from_fax: bool = false
+@export var finish_with_phone: bool = false
+var document_ready: bool = true
+var closing_call_pending: bool = false
+var phase: Phase = Phase.REQUEST
+var index: int = 0
+var score: int = 0
+var feedback: String = ""
+var decisions: Array[bool] = []
+var journal: Array[DeliveryRecord] = []
+
+func _ready() -> void:
+	document_ready = not request_from_fax
+	elevator.arrived.connect(_on_arrived)
+	elevator.delivery_completed.connect(_on_delivery_completed)
+
+func current_request() -> CargoRequest:
+	if index >= requests.size():
+		return null
+	return requests[index]
+
+func call_elevator() -> void:
+	if phase != Phase.REQUEST or not document_ready or get_tree().paused:
+		return
+	phase = Phase.WAITING_FOR_CARGO
+	if not elevator.dispatch():
+		phase = Phase.REQUEST
+	changed.emit()
+
+func decide(allow: bool) -> void:
+	if phase != Phase.INSPECTION or elevator.state != ElevatorController.State.ARRIVED or elevator.awaiting_open:
+		return
+	if not elevator.complete_delivery(allow):
+		return
+	phase = Phase.RESOLVED
+	var record := DeliveryRecord.new(current_request(), allow, RuleEvaluator.evaluate(current_request(), rules))
+	journal.append(record)
+	decisions.append(record.correct)
+	if record.correct:
+		score += 1
+	feedback = ("Допуск принят." if allow else "Отказ принят.") + "\n" + record.route() + "."
+	changed.emit()
+	notification.emit()
+
+func next_request() -> void:
+	if phase != Phase.RESOLVED or elevator.state != ElevatorController.State.IDLE:
+		return
+	index += 1
+	document_ready = not request_from_fax or index >= requests.size()
+	feedback = ""
+	phase = Phase.FINISHED if index == requests.size() else Phase.REQUEST
+	closing_call_pending = phase == Phase.FINISHED and finish_with_phone
+	changed.emit()
+	notification.emit()
+
+func restart() -> void:
+	elevator.reset()
+	index = 0
+	score = 0
+	feedback = ""
+	decisions.clear()
+	journal.clear()
+	phase = Phase.REQUEST
+	closing_call_pending = false
+	document_ready = not request_from_fax
+	restarted.emit()
+	changed.emit()
+
+func _on_arrived() -> void:
+	if phase != Phase.WAITING_FOR_CARGO:
+		return
+	phase = Phase.INSPECTION
+	changed.emit()
+	notification.emit()
+
+func _on_delivery_completed() -> void:
+	if not journal.is_empty() and phase == Phase.RESOLVED:
+		var record := journal.back() as DeliveryRecord
+		record.completed = true
+		feedback = ("Допуск принят." if record.allowed else "Отказ принят.") + "\n" + record.route() + "."
+	changed.emit()
+	notification.emit()
+
+func error_count(allowed: bool) -> int:
+	var count := 0
+	for record: DeliveryRecord in journal:
+		if not record.correct and record.allowed == allowed:
+			count += 1
+	return count
+
+func assessment() -> String:
+	if journal.is_empty():
+		return "Нет завершённых проверок"
+	var errors := error_count(true) + error_count(false)
+	return "Без ошибок" if errors == 0 else "Есть нарушения допуска"

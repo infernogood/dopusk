@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Допуск — грузовой лифт</title>
+  <desc>Потёртые металлические двери, жёлтые защитные полосы и янтарный индикатор этажа.</desc>
+  <defs>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a4a40"/>
+      <stop offset="0.55" stop-color="#646255"/>
+      <stop offset="1" stop-color="#353a35"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#48463b"/>
+      <stop offset="1" stop-color="#282e2b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dark housing and an inset shaft. -->
+  <rect x="3" y="3" width="122" height="122" rx="8" fill="#121918" stroke="#333b34" stroke-width="2"/>
+  <path d="M12 18h86l6 6v89H12z" fill="#080e0e"/>
+  <path d="M15 16h82v97H15z" fill="url(#frame)"/>
+  <path d="M15 16h82v3H18v94h-3z" fill="#79735b"/>
+  <path d="M97 19v94h-4V23H19v-4z" fill="#171e1c"/>
+
+  <!-- The display uses shapes, so no font is required. -->
+  <rect x="25" y="24" width="62" height="16" fill="#080d0d" stroke="#696450" stroke-width="2"/>
+  <path d="M42 28h6v2h2v2h2v2h-5v4h-4v-4h-5v-2h2v-2h2z" fill="#e2a54d"/>
+  <path d="M63 27h11v3h-8v3h8v6H63zm3 9h5v-1h-5z" fill="#e2a54d" fill-rule="evenodd"/>
+  <rect x="28" y="28" width="2" height="2" fill="#72764d"/>
+
+  <!-- Hazard rails: explicit vector shapes instead of texture patterns. -->
+  <rect x="20" y="44" width="8" height="64" fill="#ac9050"/>
+  <path d="M20 46l8 7v6l-8-7zm0 15l8 7v6l-8-7zm0 15l8 7v6l-8-7zm0 15l8 7v6l-8-7z" fill="#222c2a"/>
+  <rect x="85" y="44" width="8" height="64" fill="#ac9050"/>
+  <path d="M85 46l8 7v6l-8-7zm0 15l8 7v6l-8-7zm0 15l8 7v6l-8-7zm0 15l8 7v6l-8-7z" fill="#222c2a"/>
+
+  <!-- Two heavy doors with a clear central seam. -->
+  <rect x="30" y="44" width="53" height="64" fill="#080e0e"/>
+  <rect x="32" y="46" width="23" height="59" fill="url(#door)"/>
+  <rect x="59" y="46" width="22" height="59" fill="url(#door)"/>
+  <path d="M33 47h20M60 47h19" stroke="#8b866b" stroke-width="2"/>
+  <path d="M34 51v48M61 51v48" stroke="#737160" stroke-width="1"/>
+  <path d="M53 49v53M79 49v53" stroke="#292f2b" stroke-width="2"/>
+  <path d="M39 66h8M66 87h8M39 94h5" stroke="#3b4038" stroke-width="2"/>
+  <path d="M47 62h3M64 79h5M36 90h3" stroke="#928a6a" stroke-width="1"/>
+
+  <!-- Small call panel and a warm active button. -->
+  <rect x="103" y="47" width="12" height="51" fill="#333c36" stroke="#626453" stroke-width="2"/>
+  <rect x="106" y="52" width="6" height="8" fill="#111b19"/>
+  <rect x="107" y="54" width="4" height="4" fill="#df7d3e"/>
+  <rect x="107" y="68" width="4" height="4" fill="#9c9c76"/>
+  <rect x="107" y="79" width="4" height="4" fill="#9c9c76"/>
+  <rect x="107" y="89" width="4" height="3" fill="#151e1b"/>
+
+  <!-- Threshold, floor and a few chipped frame edges. -->
+  <path d="M18 109h77l9 10H9z" fill="#383b31"/>
+  <path d="M24 109h65l4 4H20z" fill="#7b7356"/>
+  <path d="M20 115h73" stroke="#181f1c" stroke-width="2"/>
+  <path d="M17 35h3v6h-3zm75 7h2v4h-2zM18 100h3v4h-3z" fill="#817856"/>
+</svg>

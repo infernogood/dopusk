@@ -1,0 +1,41 @@
+[gd_resource type="ArrayMesh" format=4]
+
+[ext_resource type="Material" path="res://resources/room/walls.tres" id="1_46gcm"]
+[ext_resource type="Material" path="res://resources/room/floor.tres" id="2_6dqgk"]
+[ext_resource type="Material" path="res://resources/room/ceiling.tres" id="3_vru1s"]
+
+[resource]
+_surfaces = [{
+"aabb": AABB(-1, 0, -5, 5, 5.6, 10),
+"attribute_data": PackedByteArray("AACgQAAAgD8AAAAAJUmSMgAAAAAAAIA/AACgQCVJkjIAAAAAAACAPwAAIEAlSZIyAAAgQAAAgD8AAAAAJUmSMgAAAAAAAIA/AACgQLdtSz8AAKBAAACAPwAAAAC3bUs/AAAAACVJAj8AAKBAJUmSMgAAoEAlSQI/AAAAACVJkjJmZg5AJUkCP2ZmDkC3bUs/mplBQLdtSz+amUFAJUkCPw=="),
+"format": 34359742487,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0ACwAQABEACwAMABAAEgAOAAkAEgATAA4A"),
+"material": ExtResource("1_46gcm"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 20,
+"vertex_data": PackedByteArray("AACAvwAAAAAAAKBAAACAvzMzs0AAAKDAAACAvwAAAAAAAKDAAACAvzMzs0AAAKBAAACAvwAAAAAAAKDAAACAQDMzs0AAAKDAAACAQAAAAAAAAKDAAACAvzMzs0AAAKDAAACAQAAAAAAAAKDAAACAQDMzkz8AAKBAAACAQAAAAAAAAKBAAACAQDMzkz8AAKDAAACAQAAAMEAAAKDAAACAQDMzs0AAAKBAAACAQAAAMEAAAKBAAACAQDMzs0AAAKDAAACAQAAAMEDNzAy/AACAQDMzkz/NzAy/AACAQDMzkz9mZoY/AACAQAAAMEBmZoY/+v8BgP1/AMD6/wGA/X8AwPr/AYD9fwDA+v8BgP1/AMD/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vw==")
+}, {
+"aabb": AABB(-1, 0, -5, 5, 1e-05, 10),
+"attribute_data": PackedByteArray("AAAAAAAAAABVVYVAVVUFQQAAAABVVQVBVVWFQAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": ExtResource("2_6dqgk"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AACAvwAAAAAAAKDAAACAQAAAAAAAAKBAAACAvwAAAAAAAKBAAACAQAAAAAAAAKDA/H/+/wAA/b/8f/7/AAD9v/x//v8AAP2//H/+/wAA/b8=")
+}, {
+"aabb": AABB(-1, 5.6, -5, 5, 1e-05, 10),
+"attribute_data": PackedByteArray("AAAgQAAAAAAAAAAAAACgQAAAIEAAAKBAAAAAAAAAAAA="),
+"format": 34359742487,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"material": ExtResource("3_vru1s"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AACAQDMzs0AAAKDAAACAvzMzs0AAAKBAAACAQDMzs0AAAKBAAACAvzMzs0AAAKDA+n8BAAQA/7/6fwEABAD/v/p/AQAEAP+/+n8BAAQA/78=")
+}]

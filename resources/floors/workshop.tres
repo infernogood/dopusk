@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FloorLandingProfile" format=3 uid="uid://c3uyu5a22u4iq"]
+
+[ext_resource type="Script" uid="uid://b0kpl4x5pum8p" path="res://scripts/data/floor_landing_profile.gd" id="script"]
+[ext_resource type="Texture2D" uid="uid://x2lse2r0wqxc" path="res://assets/textures/floors/concrete.png" id="texture"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.52, 0.48, 0.41, 1)
+albedo_texture = ExtResource("texture")
+metallic_specular = 0.45
+roughness = 0.95
+uv1_scale = Vector3(5, 5, 1)
+texture_filter = 0
+
+[resource]
+script = ExtResource("script")
+floor_number = 1
+title = "Мастерская"
+floor_material = SubResource("material")
+wall_color = Color(0.416, 0.384, 0.328, 1)
+light_color = Color(1, 0.75, 0.47, 1)
+light_energy = 0.85

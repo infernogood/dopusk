@@ -1,0 +1,66 @@
+{
+	"categories_seconds": {
+		"Доставка или возврат": 30.942,
+		"Инструктаж": 38.658,
+		"Камера": 22.988,
+		"Ожидание лифта": 30.916,
+		"Осмотр груза": 49.612,
+		"Перенос листа": 9.552,
+		"Печать": 22.137,
+		"Повторная сверка": 24.007,
+		"Решение": 16.05,
+		"Управление": 62.775,
+		"Финальный разговор": 4.667,
+		"Чтение CRT": 18.672,
+		"Чтение заявки": 38.681,
+		"Чтение правил": 6.673
+	},
+	"correct": 8,
+	"deliveries": [
+		{
+			"decision": "Допуск",
+			"request": 1,
+			"seconds": 45.151
+		},
+		{
+			"decision": "Допуск",
+			"request": 2,
+			"seconds": 40.518
+		},
+		{
+			"decision": "Отказ",
+			"request": 3,
+			"seconds": 39.329
+		},
+		{
+			"decision": "Отказ",
+			"request": 4,
+			"seconds": 40.87
+		},
+		{
+			"decision": "Отказ",
+			"request": 5,
+			"seconds": 38.128
+		},
+		{
+			"decision": "Допуск",
+			"request": 6,
+			"seconds": 42.927
+		},
+		{
+			"decision": "Отказ",
+			"request": 7,
+			"seconds": 38.472
+		},
+		{
+			"decision": "Отказ",
+			"request": 8,
+			"seconds": 42.033
+		}
+	],
+	"limitations": "Scripted UI input and text comparison; assumed reading and visual inspection times. No OCR, image recognition, mistakes, hesitation or real human participant. Engine.time_scale is used only in accelerated runs.",
+	"modeled_seconds": 377.358,
+	"reading_wpm": 180.0,
+	"speed": 1.0,
+	"wall_seconds": 377.358
+}
