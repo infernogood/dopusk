@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://df6c0iaejws0u"
 path.s3tc="res://.godot/imported/Phone_deskphone.jpg-9f7ee35e2703cdd4ce24eede89ba09a4.s3tc.ctex"
+path.etc2="res://.godot/imported/Phone_deskphone.jpg-9f7ee35e2703cdd4ce24eede89ba09a4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Phone_deskphone.jpg"
-dest_files=["res://.godot/imported/Phone_deskphone.jpg-9f7ee35e2703cdd4ce24eede89ba09a4.s3tc.ctex"]
+dest_files=["res://.godot/imported/Phone_deskphone.jpg-9f7ee35e2703cdd4ce24eede89ba09a4.s3tc.ctex", "res://.godot/imported/Phone_deskphone.jpg-9f7ee35e2703cdd4ce24eede89ba09a4.etc2.ctex"]
 
 [params]
 

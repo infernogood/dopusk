@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ghme1pgog1at"
 path.s3tc="res://.godot/imported/Fax_Image_0.jpg-b14f33266cdb78d09a58810f798750b7.s3tc.ctex"
+path.etc2="res://.godot/imported/Fax_Image_0.jpg-b14f33266cdb78d09a58810f798750b7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/Fax_Image_0.jpg"
-dest_files=["res://.godot/imported/Fax_Image_0.jpg-b14f33266cdb78d09a58810f798750b7.s3tc.ctex"]
+dest_files=["res://.godot/imported/Fax_Image_0.jpg-b14f33266cdb78d09a58810f798750b7.s3tc.ctex", "res://.godot/imported/Fax_Image_0.jpg-b14f33266cdb78d09a58810f798750b7.etc2.ctex"]
 
 [params]
 

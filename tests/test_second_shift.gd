@@ -22,6 +22,7 @@ func run() -> void:
 	assert(not shift.start_shift(99) and shift.shift_number == 1)
 	# Complete the original shift, including its closing phone call.
 	for i in 8:
+		ui.close()
 		await preload("res://tests/fax_test_flow.gd").receive(scene)
 		shift.call_elevator()
 		lift._process(4.0)
@@ -34,7 +35,7 @@ func run() -> void:
 	assert(ui.overlay.visible and not shift.closing_call_pending)
 	press(ui, "Перейти к смене 2")
 	assert(shift.shift_number == 2 and ui.status.text == "СМЕНА 2/2")
-	assert(ui.clock_label.text == "00:00" and shift.journal.is_empty())
+	assert(shift.journal.is_empty())
 	assert(fax.state == FaxPrinter.State.WAITING and tutorial.ringing())
 	assert(not paper.has_document and paper.stacked_sheets.is_empty())
 	var intro := " ".join(tutorial.intro_lines())
@@ -47,6 +48,7 @@ func run() -> void:
 	assert(paper.rules_text.text.contains("Людей") and paper.rules_text.text.contains("Этаж"))
 	# Every second-shift decision uses the same rules that the player receives.
 	for i in 8:
+		ui.close()
 		await preload("res://tests/fax_test_flow.gd").receive(scene)
 		shift.call_elevator()
 		assert(not anomalies.person.visible)
@@ -58,13 +60,7 @@ func run() -> void:
 		assert(crt.cabin.get_node("FloorLanding").selected_floor == request.cabin_floor())
 		assert(crt.status_label.text.begins_with("ЭТАЖ %d" % request.cabin_floor()))
 		assert(paper.body.text.contains("Этаж: %d" % request.floor_number))
-		assert(anomalies.person.visible == request.person_present)
-		if request.person_present:
-			var cabin_inverse := crt.cabin.global_transform.affine_inverse()
-			var person_bounds := (cabin_inverse * anomalies.person.global_transform) * crt._model_bounds(anomalies.person)
-			for place: Node3D in crt.cargo.get_children():
-				var box_bounds := (cabin_inverse * place.global_transform) * crt._model_bounds(place)
-				assert(not person_bounds.intersects(box_bounds), "Passenger must not intersect cargo")
+		assert(not anomalies.person.visible)
 		ui.close()
 		anomalies._process(0.01)
 		office._process(0.01)
@@ -74,6 +70,19 @@ func run() -> void:
 		ui.open_item("Монитор")
 		anomalies._process(0.15)
 		office._process(0.01)
+		if request.person_present:
+			assert(anomalies.inspection_count == 1 and not anomalies.person.visible)
+			ui.open_item("Заявка")
+			ui.open_item("Монитор")
+			assert(anomalies.person.visible and shift.passenger_present)
+			var cabin_inverse := crt.cabin.global_transform.affine_inverse()
+			var person_bounds := (cabin_inverse * anomalies.person.global_transform) * crt._model_bounds(anomalies.person)
+			var panel: Node3D = crt.cabin.get_node("CabinPanel")
+			var panel_bounds := (cabin_inverse * panel.global_transform) * crt._model_bounds(panel)
+			assert(not person_bounds.intersects(panel_bounds), "Passenger must not intersect the panel")
+			for place: Node3D in crt.cargo.get_children():
+				var box_bounds := (cabin_inverse * place.global_transform) * crt._model_bounds(place)
+				assert(not person_bounds.intersects(box_bounds), "Passenger must not intersect cargo")
 		if request.flickering_light:
 			assert(anomalies.flicker_remaining > 0 and anomalies.light.light_energy != anomalies.normal_energy)
 			scene._toggle_pause()

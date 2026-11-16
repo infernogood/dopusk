@@ -27,14 +27,17 @@
 [ext_resource type="AudioStream" uid="uid://72ah6em55yd4" path="res://assets/sounds/elevator/door_open_1_short.wav" id="door_open_1"]
 [ext_resource type="AudioStream" uid="uid://cmpqnsfriq7ah" path="res://assets/sounds/elevator/door_open_2_short.wav" id="door_open_2"]
 [ext_resource type="Script" uid="uid://b5s76miqtqbl3" path="res://scripts/props/elevator_door_sounds.gd" id="door_sounds"]
+[ext_resource type="Script" uid="uid://gxrnpxqdcpef" path="res://scripts/gameplay/elevator_anomalies.gd" id="elevator_anomalies"]
 [ext_resource type="PackedScene" uid="uid://dl5hk7k1u23bt" path="res://scenes/elevator.tscn" id="elevator_feed"]
 [ext_resource type="AudioStream" uid="uid://nj46vf0bmlfh" path="res://assets/music/five.mp3" id="end_music"]
 [ext_resource type="PackedScene" uid="uid://cgc1x4x7mve0h" path="res://scenes/fax.tscn" id="fax"]
 [ext_resource type="AudioStream" uid="uid://b687syf8iwms8" path="res://assets/sounds/desk/fax_tray_open.wav" id="fax_press_sound"]
 [ext_resource type="Script" uid="uid://gbw3l244qpww" path="res://scripts/interaction/interaction_controller.gd" id="interaction"]
+[ext_resource type="PackedScene" uid="uid://dsrf70b8h3h5a" path="res://assets/models/anomaly/Killer.glb" id="killer"]
 [ext_resource type="Script" uid="uid://bye0j1tdt6cjh" path="res://scripts/gameplay/elevator_controller.gd" id="lift"]
 [ext_resource type="Script" uid="uid://b062oth14kmgx" path="res://scripts/main.gd" id="main"]
 [ext_resource type="Script" uid="uid://cmxph2kv7nbvo" path="res://scripts/ui/shift_music.gd" id="music_script"]
+[ext_resource type="PackedScene" path="res://scenes/office_anomalies.tscn" id="office_anomalies"]
 [ext_resource type="PackedScene" path="res://scenes/office_window.tscn" id="office_window"]
 [ext_resource type="AudioStream" uid="uid://4s5yutsesrbn" path="res://assets/sounds/desk/panel_button.wav" id="panel_button_sound"]
 [ext_resource type="PackedScene" uid="uid://or5j3wgvnc6c" path="res://scenes/elevator_panel.tscn" id="panel_scene"]
@@ -43,18 +46,15 @@
 [ext_resource type="AudioStream" uid="uid://bf0qsvq7ira1n" path="res://assets/sounds/phone/ring.wav" id="phone_ring_sound"]
 [ext_resource type="Script" uid="uid://28sdopjstmig" path="res://scripts/gameplay/phone_tutorial.gd" id="phone_tutorial"]
 [ext_resource type="PackedScene" path="res://scenes/effects/pp_stack.tscn" id="psx_stack"]
-[ext_resource type="Resource" path="res://resources/shifts/shift_01.tres" id="shift_01"]
-[ext_resource type="Resource" path="res://resources/shifts/shift_02.tres" id="shift_02"]
 [ext_resource type="PackedScene" uid="uid://bccgsbr0hxt6t" path="res://scenes/rain_ambience.tscn" id="rain_ambience"]
-[ext_resource type="Script" path="res://scripts/data/shift_definition.gd" id="shift_definition"]
 [ext_resource type="PackedScene" uid="uid://c7nm3448q5qx1" path="res://scenes/room_lamp.tscn" id="room_lamp"]
 [ext_resource type="ArrayMesh" path="res://resources/room_window_mesh.tres" id="room_window_mesh"]
 [ext_resource type="Script" uid="uid://cid2e3x17wjxs" path="res://scripts/gameplay/shift_controller.gd" id="shift"]
+[ext_resource type="Resource" path="res://resources/shifts/shift_01.tres" id="shift_01"]
+[ext_resource type="Resource" path="res://resources/shifts/shift_02.tres" id="shift_02"]
+[ext_resource type="Script" uid="uid://cgy5fpqb4fwxe" path="res://scripts/data/shift_definition.gd" id="shift_definition"]
 [ext_resource type="Script" uid="uid://c1kx6rlxpptrh" path="res://scripts/ui/sound_feedback.gd" id="sound"]
 [ext_resource type="Script" uid="uid://cnn5qbmbu53ke" path="res://scripts/ui/operator_ui.gd" id="ui"]
-[ext_resource type="PackedScene" path="res://assets/models/anomaly/Killer.glb" id="killer"]
-[ext_resource type="Script" path="res://scripts/gameplay/elevator_anomalies.gd" id="elevator_anomalies"]
-[ext_resource type="PackedScene" path="res://scenes/office_anomalies.tscn" id="office_anomalies"]
 
 [sub_resource type="BoxShape3D" id="monitor_hit"]
 size = Vector3(0.52, 0.48, 0.4)
@@ -270,15 +270,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.546, 0, -4.532)
 [node name="file_cabinet_3" parent="." unique_id=326273810 instance=ExtResource("59_tm6hj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.993, 0, -4.532)
 
-[node name="ElevatorAnomalies" type="Node" parent="." node_paths=PackedStringArray("shift", "display", "ui")]
+[node name="ElevatorAnomalies" type="Node" parent="." unique_id=595283138 node_paths=PackedStringArray("shift", "display", "ui")]
 process_mode = 1
 script = ExtResource("elevator_anomalies")
 shift = NodePath("../ShiftController")
 display = NodePath("../CRTDisplay")
 ui = NodePath("../OperatorUI")
 person_scene = ExtResource("killer")
+person_rotation_degrees = Vector3(0, 75, 0)
 
-[node name="OfficeAnomalies" parent="." node_paths=PackedStringArray("shift", "ui", "fax", "office_door") instance=ExtResource("office_anomalies")]
+[node name="OfficeAnomalies" parent="." unique_id=94434728 node_paths=PackedStringArray("shift", "ui", "fax", "office_door") instance=ExtResource("office_anomalies")]
 shift = NodePath("../ShiftController")
 ui = NodePath("../OperatorUI")
 fax = NodePath("../Fax")

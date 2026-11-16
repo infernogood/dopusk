@@ -14,6 +14,7 @@ enum Phase { REQUEST, WAITING_FOR_CARGO, INSPECTION, RESOLVED, FINISHED }
 @export var finish_with_phone: bool = false
 var document_ready: bool = true
 var closing_call_pending: bool = false
+var passenger_present: bool = false
 var phase: Phase = Phase.REQUEST
 var index: int = 0
 var score: int = 0
@@ -61,6 +62,14 @@ func current_request() -> CargoRequest:
 		return null
 	return requests[index]
 
+func request_for_decision() -> CargoRequest:
+	var request := current_request()
+	if request == null:
+		return null
+	var actual := request.duplicate(true) as CargoRequest
+	actual.person_present = passenger_present
+	return actual
+
 func call_elevator() -> void:
 	if phase != Phase.REQUEST or not document_ready or get_tree().paused:
 		return
@@ -75,7 +84,8 @@ func decide(allow: bool) -> void:
 	if not elevator.complete_delivery(allow):
 		return
 	phase = Phase.RESOLVED
-	var record := DeliveryRecord.new(current_request(), allow, RuleEvaluator.evaluate(current_request(), rules))
+	var actual := request_for_decision()
+	var record := DeliveryRecord.new(actual, allow, RuleEvaluator.evaluate(actual, rules))
 	journal.append(record)
 	decisions.append(record.correct)
 	if record.correct:
@@ -88,6 +98,7 @@ func next_request() -> void:
 	if phase != Phase.RESOLVED or elevator.state != ElevatorController.State.IDLE:
 		return
 	index += 1
+	passenger_present = false
 	document_ready = not request_from_fax or index >= requests.size()
 	feedback = ""
 	phase = Phase.FINISHED if index == requests.size() else Phase.REQUEST
@@ -104,6 +115,7 @@ func restart() -> void:
 	journal.clear()
 	phase = Phase.REQUEST
 	closing_call_pending = false
+	passenger_present = false
 	document_ready = not request_from_fax
 	restarted.emit()
 	changed.emit()

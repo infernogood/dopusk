@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3wp3i2c3bhko"
 path.s3tc="res://.godot/imported/Box4_Boxs.jpg-3930b88d152f44f69512996f629878d7.s3tc.ctex"
+path.etc2="res://.godot/imported/Box4_Boxs.jpg-3930b88d152f44f69512996f629878d7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/boxes/Box4_Boxs.jpg"
-dest_files=["res://.godot/imported/Box4_Boxs.jpg-3930b88d152f44f69512996f629878d7.s3tc.ctex"]
+dest_files=["res://.godot/imported/Box4_Boxs.jpg-3930b88d152f44f69512996f629878d7.s3tc.ctex", "res://.godot/imported/Box4_Boxs.jpg-3930b88d152f44f69512996f629878d7.etc2.ctex"]
 
 [params]
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dl5hk7k1u23bt"]
+[gd_scene format=3 uid="uid://dl5hk7k1u23bt"]
 
 [ext_resource type="PackedScene" uid="uid://cquppc5oj6dr2" path="res://assets/models/Elevator.glb" id="1_8o2wm"]
 [ext_resource type="Script" uid="uid://dug1xjlp75mwu" path="res://scripts/props/elevator_doors.gd" id="doors"]
@@ -12,29 +12,29 @@ ambient_light_source = 3
 ambient_light_color = Color(0.7, 0.75, 0.7, 1)
 ambient_light_energy = 0.6
 
-[node name="Elevator" type="Node3D"]
+[node name="Elevator" type="Node3D" unique_id=424091501]
 
-[node name="ElevatorCabin" parent="." instance=ExtResource("1_8o2wm")]
+[node name="ElevatorCabin" parent="." unique_id=1854374405 instance=ExtResource("1_8o2wm")]
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1700717582]
 transform = Transform3D(-1, 0, 0, 0, 0.528611, 0.848864, 0, 0.848864, -0.528611, 0, 2.75, -0.82)
 fov = 51.4
 near = 0.03
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1564020769]
 environment = SubResource("feed_environment")
 
-[node name="CabinLight" type="OmniLight3D" parent="."]
+[node name="CabinLight" type="OmniLight3D" parent="." unique_id=1115613378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.25)
 light_color = Color(0.9, 1, 0.9, 1)
 light_energy = 1.2
 
-[node name="ElevatorDoors" type="Node" parent="." node_paths=PackedStringArray("left_door", "right_door")]
+[node name="ElevatorDoors" type="Node" parent="." unique_id=1887226563 node_paths=PackedStringArray("left_door", "right_door")]
 script = ExtResource("doors")
 left_door = NodePath("../ElevatorCabin/elevator_root/door_left")
 right_door = NodePath("../ElevatorCabin/elevator_root/door_right")
 
-[node name="CabinPanel" parent="." instance=ExtResource("panel")]
+[node name="CabinPanel" parent="." unique_id=1254634337 instance=ExtResource("panel")]
 transform = Transform3D(-0.507142, 0, 0.906308, 0, 1, 0, -1.08757, 0, -0.422618, -0.915, 1.05, 1)
 
-[node name="FloorLanding" parent="." instance=ExtResource("landing")]
+[node name="FloorLanding" parent="." unique_id=2105489196 instance=ExtResource("landing")]

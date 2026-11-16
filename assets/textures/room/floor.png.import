@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kvspavp2oy6a"
 path.s3tc="res://.godot/imported/floor.png-e1804e5f0ff635ae78351e277f3637d7.s3tc.ctex"
+path.etc2="res://.godot/imported/floor.png-e1804e5f0ff635ae78351e277f3637d7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/room/floor.png"
-dest_files=["res://.godot/imported/floor.png-e1804e5f0ff635ae78351e277f3637d7.s3tc.ctex"]
+dest_files=["res://.godot/imported/floor.png-e1804e5f0ff635ae78351e277f3637d7.s3tc.ctex", "res://.godot/imported/floor.png-e1804e5f0ff635ae78351e277f3637d7.etc2.ctex"]
 
 [params]
 

@@ -83,7 +83,6 @@ func _restart() -> void:
 	desk_camera.reset()
 	ui.current_item = ""
 	shift.restart()
-	ui.reset_clock()
 	panel.reset_animation()
 
 func _start_shift(number: int) -> void:
@@ -94,5 +93,4 @@ func _start_shift(number: int) -> void:
 	desk_camera.reset()
 	ui.current_item = ""
 	shift.start_shift(number)
-	ui.reset_clock()
 	panel.reset_animation()
