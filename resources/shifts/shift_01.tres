@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShiftDefinition" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shift_definition.gd" id="definition"]
+[ext_resource type="Script" path="res://scripts/data/cargo_request.gd" id="cargo"]
+[ext_resource type="Resource" path="res://resources/rules/standard.tres" id="rules"]
+[ext_resource type="Resource" path="res://resources/requests/request_001.tres" id="r1"]
+[ext_resource type="Resource" path="res://resources/requests/request_002.tres" id="r2"]
+[ext_resource type="Resource" path="res://resources/requests/request_003.tres" id="r3"]
+[ext_resource type="Resource" path="res://resources/requests/request_004.tres" id="r4"]
+[ext_resource type="Resource" path="res://resources/requests/request_005.tres" id="r5"]
+[ext_resource type="Resource" path="res://resources/requests/request_006.tres" id="r6"]
+[ext_resource type="Resource" path="res://resources/requests/request_007.tres" id="r7"]
+[ext_resource type="Resource" path="res://resources/requests/request_008.tres" id="r8"]
+
+[resource]
+script = ExtResource("definition")
+number = 1
+requests = Array[ExtResource("cargo")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])
+rules = ExtResource("rules")

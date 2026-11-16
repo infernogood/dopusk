@@ -40,7 +40,7 @@ func bind_shift(controller: ShiftController) -> void:
 
 func refresh() -> void:
 	var active := shift != null and shift.current_request() != null and shift.phase != ShiftController.Phase.REQUEST
-	selected_floor = shift.current_request().floor_number if active else 0
+	selected_floor = shift.current_request().cabin_floor() if active else 0
 	for floor_number: int in buttons:
 		var material := (buttons[floor_number] as MeshInstance3D).material_override as StandardMaterial3D
 		var lit := active and selected_floor == floor_number

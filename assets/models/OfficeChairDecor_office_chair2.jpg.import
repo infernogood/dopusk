@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://8fnbb1swyvvc"
 path.s3tc="res://.godot/imported/OfficeChairDecor_office_chair2.jpg-ee589bf54e907d7c2c3e5f1577e46771.s3tc.ctex"
+path.etc2="res://.godot/imported/OfficeChairDecor_office_chair2.jpg-ee589bf54e907d7c2c3e5f1577e46771.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/OfficeChairDecor_office_chair2.jpg"
-dest_files=["res://.godot/imported/OfficeChairDecor_office_chair2.jpg-ee589bf54e907d7c2c3e5f1577e46771.s3tc.ctex"]
+dest_files=["res://.godot/imported/OfficeChairDecor_office_chair2.jpg-ee589bf54e907d7c2c3e5f1577e46771.s3tc.ctex", "res://.godot/imported/OfficeChairDecor_office_chair2.jpg-ee589bf54e907d7c2c3e5f1577e46771.etc2.ctex"]
 
 [params]
 

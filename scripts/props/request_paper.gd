@@ -19,8 +19,12 @@ var reading_frame_pending: bool = false
 var reading_layer: CanvasLayer
 var viewport: SubViewport
 var heading: Label
+var service_heading: Label
+var cargo_icon: TextureRect
 var body: Label
 var rules_text: Label
+var document_column: VBoxContainer
+var footer: Label
 var available: bool = true
 var last_request: CargoRequest
 
@@ -47,10 +51,21 @@ func _ready() -> void:
 	margin.size = Vector2(658, 1056)
 	page.add_child(margin)
 	var column := VBoxContainer.new()
+	document_column = column
 	column.add_theme_constant_override("separation", 26)
 	margin.add_child(column)
-	_label(column, "ГРУЗОВАЯ СЛУЖБА / СМЕНА 01", 25)
-	heading = _label(column, "", 52)
+	service_heading = _label(column, "", 25)
+	var heading_row := HBoxContainer.new()
+	heading_row.add_theme_constant_override("separation", 18)
+	column.add_child(heading_row)
+	heading = _label(heading_row, "", 52)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cargo_icon = TextureRect.new()
+	cargo_icon.name = "ExpectedCargoMark"
+	cargo_icon.custom_minimum_size = Vector2(112, 112)
+	cargo_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cargo_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	heading_row.add_child(cargo_icon)
 	var line := ColorRect.new()
 	line.color = Color("303b38")
 	line.custom_minimum_size.y = 3
@@ -58,7 +73,7 @@ func _ready() -> void:
 	body = _label(column, "", 38)
 	_label(column, "ПРАВИЛА ДОПУСКА", 33)
 	rules_text = _label(column, "", 31)
-	_label(column, "Проверьте груз на мониторе.\nРешение передайте на пульте.", 28)
+	footer = _label(column, "Сравните знаки на ящиках в телевизоре со знаком в заявке.\nРешение передайте на пульте.", 28)
 	surface = MeshInstance3D.new()
 	surface.name = "PrintedText"
 	var quad := QuadMesh.new()
@@ -91,7 +106,13 @@ func refresh() -> void:
 	if request == null or request == last_request:
 		return
 	last_request = request
+	var extended_rules := shift.rules.check_floor or shift.rules.reject_passengers
+	document_column.add_theme_constant_override("separation", 16 if extended_rules else 26)
+	rules_text.add_theme_font_size_override("font_size", 28 if extended_rules else 31)
+	footer.text = "Сравните знаки на ящиках с заявкой.\nРешение — на пульте." if extended_rules else "Сравните знак на заявке со знаками на ящиках в телевизоре.\nРешение передайте на пульте."
+	service_heading.text = "ГРУЗОВАЯ СЛУЖБА / СМЕНА %02d" % shift.shift_number
 	heading.text = "ЗАЯВКА № " + request.request_id
+	cargo_icon.texture = CargoMarkings.texture_for(request.expected_type)
 	body.text = "От: %s\nЭтаж: %d\n\nГруз: %s\nМест: %d\nМасса: %.1f–%.1f кг" % [request.sender, request.floor_number, request.expected_type, request.expected_count, request.min_mass, request.max_mass]
 	rules_text.text = shift.rules.description()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

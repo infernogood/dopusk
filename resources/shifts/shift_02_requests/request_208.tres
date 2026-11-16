@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CargoRequest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cargo_request.gd" id="request"]
+
+[resource]
+script = ExtResource("request")
+request_id = "208"
+sender = "Мастерская"
+floor_number = 1
+expected_type = "Инструменты"
+expected_count = 3
+min_mass = 29
+max_mass = 31
+actual_type = "Инструменты"
+actual_count = 3
+actual_mass = 31
+displayed_floor = -1
+person_present = true

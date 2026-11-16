@@ -191,10 +191,10 @@ func refresh() -> void:
 				states[ElevatorController.State.IDLE] = "ДОСТАВЛЕН ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАЩЁН ОТПРАВИТЕЛЮ"
 			else:
 				states[ElevatorController.State.DELIVERING] = "ДОСТАВКА ПОЛУЧАТЕЛЮ" if allowed else "ВОЗВРАТ ОТПРАВИТЕЛЮ"
-		var prefix := "№ " + request.request_id if shift.phase == ShiftController.Phase.RESOLVED else "ЭТАЖ %d" % request.floor_number
+		var prefix := "№ " + request.request_id if shift.phase == ShiftController.Phase.RESOLVED else "ЭТАЖ %d" % request.cabin_floor()
 		status_label.text = "%s / %s" % [prefix, states[shift.elevator.state]]
 		if has_data:
-			cargo_label.text = "№ %s\n%s\nМЕСТ: %d" % [request.request_id, request.actual_type, request.actual_count]
+			cargo_label.text = "№ %s\nМЕСТ: %d" % [request.request_id, request.actual_count]
 			mass_value.text = "%.1f КГ" % request.actual_mass
 		else:
 			cargo_label.text = "№ %s\nОжидание груза…" % request.request_id
@@ -235,6 +235,11 @@ func _rebuild_cargo(request: CargoRequest) -> void:
 		item.scale *= factor
 		item.position -= Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
 		place.position = Vector3(-0.48 + (i % 2) * 0.96, 0.015 + (i / 6) * 0.77, -0.20 + ((i % 6) / 2) * 0.65)
+		# Leave the panel corner free for the passenger; keep all three case markings visible.
+		if request.person_present and request.actual_count == 3 and i == 2:
+			place.position.z += 0.6
+			place.position.x = 0.48
+		CargoMarkings.apply_to(place, item, bounds, request.actual_type)
 
 func _model_bounds(model: Node3D) -> AABB:
 	var bounds := AABB()
@@ -242,7 +247,39 @@ func _model_bounds(model: Node3D) -> AABB:
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		var local_bounds: AABB = (model.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		if mesh.skin != null and not mesh.skeleton.is_empty():
+			var skeleton := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+			if skeleton != null:
+				local_bounds = _skinned_model_bounds(model, mesh, skeleton)
 		bounds = local_bounds if first else bounds.merge(local_bounds)
 		first = false
 	assert(not first and bounds.size.x > 0 and bounds.size.y > 0 and bounds.size.z > 0, "Cargo model must contain a non-empty mesh")
+	return bounds
+
+func _skinned_model_bounds(model: Node3D, mesh: MeshInstance3D, skeleton: Skeleton3D) -> AABB:
+	# The raw mesh AABB is in bind space, which can have different axes from
+	# the imported armature. Measure the same weighted vertices as the renderer.
+	var to_model := model.global_transform.affine_inverse() * skeleton.global_transform
+	var binds: Array[Transform3D] = []
+	for i in mesh.skin.get_bind_count():
+		var bone_name := mesh.skin.get_bind_name(i)
+		var bone := skeleton.find_bone(bone_name) if bone_name != &"" else mesh.skin.get_bind_bone(i)
+		binds.append(skeleton.get_bone_global_pose(bone) * mesh.skin.get_bind_pose(i))
+	var bounds := AABB()
+	var first := true
+	for surface in mesh.mesh.get_surface_count():
+		var arrays := mesh.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var influences: int = bones.size() / vertices.size()
+		for vertex in vertices.size():
+			var point := Vector3.ZERO
+			for influence in influences:
+				var index := vertex * influences + influence
+				if weights[index] > 0.0:
+					point += (binds[bones[index]] * vertices[vertex]) * weights[index]
+			point = to_model * point
+			bounds = AABB(point, Vector3.ZERO) if first else bounds.expand(point)
+			first = false
 	return bounds

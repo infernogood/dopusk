@@ -9,4 +9,8 @@ static func evaluate(request: CargoRequest, rules: CargoRules) -> PackedStringAr
 		reasons.append("Количество: заявлено %d, прибыло %d." % [request.expected_count, request.actual_count])
 	if rules.check_mass and (request.actual_mass < request.min_mass or request.actual_mass > request.max_mass):
 		reasons.append("Масса: %.1f кг при допустимых %.1f–%.1f кг." % [request.actual_mass, request.min_mass, request.max_mass])
+	if rules.check_floor and request.cabin_floor() != request.floor_number:
+		reasons.append("Этаж: в заявке %d, на табло кабины %d." % [request.floor_number, request.cabin_floor()])
+	if rules.reject_passengers and request.person_present:
+		reasons.append("В грузовом лифте находится посторонний человек.")
 	return reasons

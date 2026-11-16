@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CargoRequest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cargo_request.gd" id="request"]
+
+[resource]
+script = ExtResource("request")
+request_id = "205"
+sender = "Архив"
+floor_number = 5
+expected_type = "Документы"
+expected_count = 2
+min_mass = 7
+max_mass = 9
+actual_type = "Документы"
+actual_count = 2
+actual_mass = 9
+office_event = 1

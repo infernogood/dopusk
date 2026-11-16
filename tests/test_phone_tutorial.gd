@@ -49,7 +49,7 @@ func run() -> void:
 	assert(tutorial.guidance().contains("Дождитесь"))
 	lift._process(4.0)
 	assert(shift.phase == ShiftController.Phase.INSPECTION)
-	assert(tutorial.guidance().contains("Откройте CRT"))
+	assert(tutorial.guidance().contains("Откройте телевизор") and tutorial.guidance().contains("знаки"))
 	ui.open_item("Монитор")
 	assert(tutorial.guidance().contains("три условия"))
 	shift.decide(false) # Deliberately wrong: tutorial must not reveal correctness.

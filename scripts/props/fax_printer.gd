@@ -13,6 +13,7 @@ signal sheet_placed
 @export var output_position := Vector3(0, 0.185, 0.08)
 @export var volume_db: float = -23.0
 @export var printing_sound: AudioStream
+@export_multiline var strange_letter_text: String = "ТЫ ВИДИШЬ\nВСЕ ЯЩИКИ.\n\nА МЕНЯ?"
 
 enum State { WAITING, PRINTING, READY, TRANSFERRING, COLLECTED }
 var state: State = State.WAITING
@@ -27,11 +28,19 @@ var printer_sound: AudioStreamPlayer3D
 var ready_sound: AudioStreamPlayer3D
 var paper_meshes: Array[GeometryInstance3D] = []
 var destination: Transform3D
+var strange_viewport: SubViewport
+var strange_page: MeshInstance3D
+var strange_material: ShaderMaterial
+var strange_text: Label
+var strange_printing: bool = false
+var strange_ready: bool = false
+var strange_elapsed: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_normalize_model()
 	_build_output()
+	_build_strange_output()
 	for child: Node in paper.find_children("*", "GeometryInstance3D", true, false):
 		if not paper.get_node("Holder").is_ancestor_of(child):
 			paper_meshes.append(child)
@@ -110,6 +119,7 @@ func reset() -> void:
 		transfer.kill()
 	printer_sound.stop()
 	ready_sound.stop()
+	_clear_strange_letter()
 	request_index = -1
 	paper_display.clear_stack()
 	_begin_request()
@@ -123,6 +133,7 @@ func _on_shift_changed() -> void:
 		_begin_request()
 
 func _begin_request() -> void:
+	_clear_strange_letter()
 	request_index = shift.index
 	state = State.WAITING
 	elapsed = 0
@@ -150,6 +161,17 @@ func _try_start() -> void:
 	changed.emit()
 
 func _process(delta: float) -> void:
+	if strange_printing:
+		strange_elapsed = minf(strange_elapsed + delta, print_seconds)
+		strange_material.set_shader_parameter("printed_fraction", strange_elapsed / print_seconds)
+		if strange_elapsed >= print_seconds:
+			strange_printing = false
+			strange_ready = true
+			printer_sound.stop()
+			ready_sound.play()
+			_update_status()
+			changed.emit()
+		return
 	if state != State.PRINTING:
 		return
 	elapsed = minf(elapsed + delta, print_seconds)
@@ -202,6 +224,10 @@ func _set_document_visible(value: bool) -> void:
 		mesh.visible = value
 
 func guidance() -> String:
+	if strange_printing:
+		return "Факс печатает…"
+	if strange_ready:
+		return "В факсе новый лист • Нажмите на факс, чтобы осмотреть."
 	match state:
 		State.WAITING: return "Факс ожидает окончания инструктажа."
 		State.PRINTING: return "Факс печатает новую заявку…"
@@ -211,11 +237,68 @@ func guidance() -> String:
 
 func _update_status() -> void:
 	status.text = ["ОЖИДАНИЕ", "ПЕЧАТЬ…", "ЗАБЕРИТЕ ЛИСТ", "ВЫДАЧА", "ГОТОВ"][state]
+	if strange_printing or strange_ready:
+		status.text = "ПЕЧАТЬ…" if strange_printing else "ЗАБЕРИТЕ ЛИСТ"
 	var material := indicator.material_override as StandardMaterial3D
-	material.albedo_color = Color("e6ad4d") if state == State.PRINTING else Color("65ad77")
-	material.emission_enabled = state in [State.PRINTING, State.READY]
+	material.albedo_color = Color("e6ad4d") if state == State.PRINTING or strange_printing else Color("65ad77")
+	material.emission_enabled = state in [State.PRINTING, State.READY] or strange_printing or strange_ready
 	material.emission = material.albedo_color
 	material.emission_energy_multiplier = 0.6
+
+func _build_strange_output() -> void:
+	strange_viewport = SubViewport.new()
+	strange_viewport.name = "StrangeLetterViewport"
+	strange_viewport.size = Vector2i(768, 1152)
+	strange_viewport.disable_3d = true
+	strange_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(strange_viewport)
+	var background := ColorRect.new()
+	background.size = Vector2(768, 1152)
+	background.color = Color("d8d0b9")
+	strange_viewport.add_child(background)
+	strange_text = Label.new()
+	strange_text.name = "LetterText"
+	strange_text.position = Vector2(45, 200)
+	strange_text.size = Vector2(678, 750)
+	strange_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strange_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	strange_text.add_theme_font_size_override("font_size", 88)
+	strange_text.add_theme_color_override("font_color", Color("20231f"))
+	background.add_child(strange_text)
+	strange_page = MeshInstance3D.new()
+	strange_page.name = "StrangeFaxPaper"
+	strange_page.mesh = page.mesh
+	strange_page.transform = page.transform
+	strange_page.position.y += 0.002
+	strange_material = ShaderMaterial.new()
+	strange_material.shader = print_material.shader
+	strange_material.set_shader_parameter("page_texture", strange_viewport.get_texture())
+	strange_page.material_override = strange_material
+	strange_page.visible = false
+	add_child(strange_page)
+
+func print_strange_letter() -> bool:
+	if get_tree().paused or state != State.COLLECTED or shift.phase != ShiftController.Phase.INSPECTION or strange_printing or strange_ready:
+		return false
+	strange_text.text = strange_letter_text
+	strange_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	strange_printing = true
+	strange_elapsed = 0.0
+	strange_material.set_shader_parameter("printed_fraction", 0.0)
+	strange_page.visible = true
+	printer_sound.play()
+	_update_status()
+	changed.emit()
+	return true
+
+func _clear_strange_letter() -> void:
+	if strange_printing:
+		printer_sound.stop()
+	strange_printing = false
+	strange_ready = false
+	strange_elapsed = 0.0
+	strange_page.visible = false
+	strange_material.set_shader_parameter("printed_fraction", 0.0)
 
 func _mechanism_stream() -> AudioStreamWAV:
 	var stream := AudioStreamWAV.new()

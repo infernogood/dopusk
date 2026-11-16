@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck4laihe184pf"
 path.s3tc="res://.godot/imported/ceiling.png-32497a5cb9f97b29d3fc7d1d089a1405.s3tc.ctex"
+path.etc2="res://.godot/imported/ceiling.png-32497a5cb9f97b29d3fc7d1d089a1405.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/room/ceiling.png"
-dest_files=["res://.godot/imported/ceiling.png-32497a5cb9f97b29d3fc7d1d089a1405.s3tc.ctex"]
+dest_files=["res://.godot/imported/ceiling.png-32497a5cb9f97b29d3fc7d1d089a1405.s3tc.ctex", "res://.godot/imported/ceiling.png-32497a5cb9f97b29d3fc7d1d089a1405.etc2.ctex"]
 
 [params]
 

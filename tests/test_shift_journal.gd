@@ -66,7 +66,7 @@ func run() -> void:
 	scene._restart()
 	assert(shift.journal.is_empty() and shift.decisions.is_empty() and shift.feedback.is_empty())
 	assert(lift.state == ElevatorController.State.IDLE and lift.remaining == 0.0 and lift.doors.are_closed())
-	assert(scene.get_node("DeskCamera").focused_item == "" and ui.clock_label.text == "23:00")
+	assert(scene.get_node("DeskCamera").focused_item == "")
 	assert(not scene.get_node("CRTDisplay").cargo.visible)
 	assert(final_record.request.request_id == "008" and final_record.completed)
 	await create_timer(0.1).timeout

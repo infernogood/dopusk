@@ -26,7 +26,7 @@ func _on_elevator_changed() -> void:
 	if lift.state == ElevatorController.State.ARRIVED and lift.awaiting_open:
 		var request := shift.current_request()
 		if request != null:
-			show_floor(request.floor_number)
+			show_floor(request.cabin_floor())
 
 func show_floor(floor_number: int) -> bool:
 	if shift != null and shift.elevator.doors != null and not shift.elevator.doors.are_closed():
