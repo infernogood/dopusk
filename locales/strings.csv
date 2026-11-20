@@ -1,0 +1,235 @@
+keys,en
+Склад,Warehouse
+Оборудование,Equipment
+• Тип груза должен совпадать с заявкой.,• The cargo type must match the request.
+• Количество мест должно совпадать.,• The number of places must match.
+"• Масса должна попадать в диапазон, включая границы.","• The mass must fall within the permitted range, boundaries included."
+• Этаж в кабине должен совпадать с заявкой.,• The floor shown in the cabin must match the request.
+• Людей в грузовом лифте быть не должно.,• No persons may be present in the freight lift.
+Верный допуск,Correct admission
+Верный отказ,Correct refusal
+Ошибочный допуск,Erroneous admission
+Ошибочный отказ,Erroneous refusal
+Доставлен получателю,Delivered to the consignee
+Возвращён отправителю,Returned to the consignor
+Направлен получателю,Dispatched to the consignee
+Возвращается отправителю,Returning to the consignor
+Груз соответствует правилам.,The cargo complies with the regulations.
+Груз соответствует правилам: его следовало допустить.,The cargo complies with the regulations: it should have been admitted.
+"
+Груз следовало отклонить.","
+The cargo should have been refused."
+"
+Отказ обоснован.","
+The refusal was justified."
+Этаж,Floor
+Заявка,Request
+Монитор,Monitor
+Груз доставлен получателю.,The cargo has been delivered to the consignee.
+Груз возвращён отправителю.,The cargo has been returned to the consignor.
+Груз направлен получателю.,The cargo is being dispatched to the consignee.
+Груз возвращается отправителю.,The cargo is being returned to the consignor.
+ожидание,waiting
+шаги,footsteps
+стук,knock
+ручка,handle
+"Оператор: Алло?.. Слышно меня? Привет. Я с предыдущей смены, попросили тебя немного ввести в курс дела. Тут всё довольно просто, если не торопиться. Как закончим разговор, факс напечатает первую заявку. В ней будет написано, что везут, сколько мест и какая масса разрешена.","Operator: Hello?.. Can you hear me? Good evening. I am from the previous shift; they asked me to brief you a little. It is all fairly simple, as long as you do not hurry. Once we finish talking, the fax will print the first request. It states what is being carried, how many places, and which mass is permitted."
+"Оператор: Нажми на факс — переложишь лист на держатель. Прочитай его, потом на пульте нажми «Вызвать лифт». Когда он приедет, дождись открытия дверей и посмотри на телевизор. На ящиках сверху есть знаки груза. Сравни их со знаком в заявке: они должны совпадать на всех ящиках. Потом посчитай ящики и проверь весы. Телевизор старый, но знаки разглядеть можно.","Operator: Press the fax — you will transfer the sheet to the holder. Read it, then press “Call the lift” on the console. When it arrives, wait for the doors to open and look at the television. The crates carry cargo marks on top. Compare them with the mark on the request: they must match on every crate. Then count the crates and check the scales. The television is old, but the marks can be made out."
+"Оператор: Тут главное — не додумывать за отправителя. Груз, количество и масса должны совпадать с заявкой. Если написано от сорока до пятидесяти килограммов, то ровно сорок или пятьдесят тоже можно. Всё сходится — жми «Допустить». Хоть что-то не так — «Отклонить». Даже если разница кажется пустяковой.","Operator: The main thing here is not to second-guess the sender. The cargo, the quantity and the mass must match the request. If it says from forty to fifty kilograms, then exactly forty or exactly fifty will do. Everything matches — press “Admit”. Anything is off — “Refuse”. Even if the difference looks trifling."
+"Оператор: После допуска лифт отвезёт груз получателю, после отказа — вернёт отправителю. Дождись, пока он закончит, и нажми «Следующая заявка». В конце смены выдадут разбор. Лучше проверяй сразу: я тоже поначалу думал, что всё запомню. Ладно, давай начнём. Первую доставку пройдём вместе, я пока останусь на линии.","Operator: After admission the lift takes the cargo to the consignee; after a refusal it returns it to the consignor. Wait until it finishes, then press “Next request”. At the end of the shift you will receive a review. Better to check at once: at first I also thought I would remember everything. Right, let us begin. We will go through the first delivery together; I will stay on the line for now."
+Телефон,Telephone
+"Диспетчер: На сегодня всё. Последняя доставка завершена, можете заканчивать смену. Разбор заявок уже подготовлен.",Dispatcher: That is all for today. The last delivery is complete; you may close the shift. The request review has already been prepared.
+Линия свободна. Инструктаж завершён. Управление лифтом — на отдельном пульте.,The line is clear. The briefing is over. Lift control is on the separate console.
+Диспетчер: ,Dispatcher: 
+"Диспетчер на линии • Завершите разговор, чтобы открыть итог смены.",Dispatcher on the line • End the call to open the shift report.
+ВХОДЯЩИЙ ЗВОНОК • Диспетчер завершает смену. Нажмите на телефон.,INCOMING CALL • The dispatcher is closing the shift. Tap the telephone.
+ВХОДЯЩИЙ ЗВОНОК • Нажмите на телефон: диспетчер объяснит работу.,INCOMING CALL • Tap the telephone: the dispatcher will explain the work.
+"Инструктаж диспетчера • Откройте телефон, чтобы продолжить разговор.",Dispatcher briefing • Open the telephone to continue the conversation.
+"Откройте заявку на столе и прочитайте груз, количество и диапазон массы.","Open the request on the desk and read the cargo, the number of places and the permitted mass."
+На пульте нажмите «Вызвать лифт».,Press “Call the lift” on the console.
+Лифт едет. Дождитесь прибытия и полного открытия дверей.,The lift is moving. Wait for arrival and for the doors to open fully.
+Двери открываются. Дождитесь полного открытия.,The doors are opening. Wait until they are fully open.
+"Откройте телевизор: сравните знаки на ящиках со знаком в заявке, посчитайте ящики и проверьте массу.","Open the television: compare the marks on the crates with the mark on the request, count the crates and check the mass."
+Сверьте все три условия. На пульте выберите «Допустить» или «Отклонить».,Verify all three conditions. On the console choose “Admit” or “Refuse”.
+Дождитесь завершения доставки или возврата.,Wait for the delivery or the return to finish.
+Первая проверка завершена. Нажмите «Следующая заявка»; дальше работайте самостоятельно.,"The first inspection is complete. Press “Next request”; from now on, work on your own."
+"Тип: заявлено «%s», прибыло «%s».","Type: declared “%s”, arrived “%s”."
+"Количество: заявлено %d, прибыло %d.","Quantity: declared %d, arrived %d."
+Масса: %.1f кг при допустимых %.1f–%.1f кг.,Mass: %.1f kg against the permitted %.1f–%.1f kg.
+"Этаж: в заявке %d, на табло кабины %d.","Floor: %d on the request, %d on the cabin display."
+В грузовом лифте находится посторонний человек.,An unauthorised person is present in the freight lift.
+Допуск принят.,Admission granted.
+Отказ принят.,Refusal registered.
+Нет завершённых проверок,No completed inspections
+Без ошибок,Without errors
+Есть нарушения допуска,Admission violations recorded
+Пульт,Console
+Факс,Fax
+"Пульт • нажмите, чтобы приблизиться",Console • tap to move closer
+"Факс • нажмите, чтобы осмотреть",Fax • tap to inspect
+" • нажмите, чтобы открыть", • tap to open
+Нажмите кнопку пульта • Назад к столу,Press a console button • Back to the desk
+Нажмите кнопку пульта • Esc — к столу,Press a console button • Esc — back to the desk
+Назад к столу — закончить осмотр,Back to the desk — end the inspection
+Esc / Назад к столу — закончить осмотр,Esc / Back to the desk — end the inspection
+Запчасти,Spare parts
+Документы,Documents
+Приборы,Instruments
+Инструменты,Tools
+МАССА:,MASS:
+"ЛИФТ 01
+КАМЕРА 1","LIFT 01
+CAMERA 1"
+СМЕНА ЗАВЕРШЕНА / ЛИФТ СВОБОДЕН,SHIFT CLOSED / LIFT AVAILABLE
+— КГ,— KG
+ОЖИДАНИЕ ВЫЗОВА,AWAITING CALL
+ЛИФТ В ДВИЖЕНИИ,LIFT IN MOTION
+ГРУЗ ПРИБЫЛ,CARGO ARRIVED
+ДОСТАВКА ГРУЗА,CARGO DELIVERY
+ДВЕРИ ОТКРЫВАЮТСЯ,DOORS OPENING
+ДОСТАВЛЕН ПОЛУЧАТЕЛЮ,DELIVERED TO CONSIGNEE
+ВОЗВРАЩЁН ОТПРАВИТЕЛЮ,RETURNED TO CONSIGNOR
+ДОСТАВКА ПОЛУЧАТЕЛЮ,DELIVERY TO CONSIGNEE
+ВОЗВРАТ ОТПРАВИТЕЛЮ,RETURN TO CONSIGNOR
+ЭТАЖ %d,FLOOR %d
+"№ %s
+МЕСТ: %d","NO %s
+PLACES: %d"
+%.1f КГ,%.1f KG
+"№ %s
+Ожидание груза…","NO %s
+Awaiting cargo…"
+№ %s • %s,NO %s • %s
+ВЫЗОВ,CALL
+ДОПУСК,ADMIT
+ОТКАЗ,REFUSE
+ДАЛЕЕ,NEXT
+Вызвать лифт,Call the lift
+Допустить → получателю,Admit → to consignee
+Отклонить → отправителю,Refuse → to consignor
+Завершить смену,Close the shift
+Следующая заявка,Next request
+ • нажмите, • press
+ • заберите напечатанную заявку из факса, • collect the printed request from the fax
+ • вызов уже выполнен, • the call has already been placed
+ • дождитесь груза и открытия дверей, • wait for the cargo and for the doors to open
+ • решение уже принято, • a decision has already been made
+ • сначала примите решение, • make a decision first
+ • дождитесь завершения доставки, • wait for the delivery to finish
+ВЫЗОВ ГОТОВ,CALL READY
+ОЖИДАНИЕ ГРУЗА,AWAITING CARGO
+ПРОВЕРЬТЕ ГРУЗ,INSPECT THE CARGO
+ДОСТАВКА,DELIVERY
+СМЕНА ЗАКРЫТА,SHIFT CLOSED
+ПОЛУЧИТЕ ЗАЯВКУ,COLLECT THE REQUEST
+МОЖНО ПРОДОЛЖИТЬ,YOU MAY PROCEED
+"ТЫ ВИДИШЬ
+ВСЕ ЯЩИКИ.
+
+А МЕНЯ?","YOU SEE
+ALL THE CRATES.
+
+AND ME?"
+Факс печатает…,The fax is printing…
+"В факсе новый лист • Нажмите на факс, чтобы осмотреть.",A new sheet is in the fax • Tap the fax to inspect it.
+Факс ожидает окончания инструктажа.,The fax is awaiting the end of the briefing.
+Факс печатает новую заявку…,The fax is printing a new request…
+"Заявка напечатана • Нажмите на лист или факс, чтобы забрать.",The request is printed • Tap the sheet or the fax to collect it.
+Переносим заявку на держатель…,Transferring the request to the holder…
+ОЖИДАНИЕ,STANDBY
+ПЕЧАТЬ…,PRINTING…
+ЗАБЕРИТЕ ЛИСТ,COLLECT THE SHEET
+ВЫДАЧА,EJECTING
+ГОТОВ,READY
+ПРАВИЛА ДОПУСКА,ADMISSION RULES
+"Сравните знаки на ящиках в телевизоре со знаком в заявке.
+Решение передайте на пульте.","Compare the marks on the crates on the television with the mark on the request.
+Report the decision on the console."
+"Сравните знаки на ящиках с заявкой.
+Решение — на пульте.","Compare the marks on the crates with the request.
+The decision is made on the console."
+"Сравните знак на заявке со знаками на ящиках в телевизоре.
+Решение передайте на пульте.","Compare the mark on the request with the marks on the crates on the television.
+Report the decision on the console."
+ГРУЗОВАЯ СЛУЖБА / СМЕНА %02d,FREIGHT SERVICE / SHIFT %02d
+ЗАЯВКА № ,REQUEST NO 
+"От: %s
+Этаж: %d
+
+Груз: %s
+Мест: %d
+Масса: %.1f–%.1f кг","From: %s
+Floor: %d
+
+Cargo: %s
+Places: %d
+Mass: %.1f–%.1f kg"
+ТЕКУЩАЯ ЗАДАЧА,CURRENT TASK
+Назад к столу,Back to the desk
+Пауза,Pause
+Журнал,Journal
+Сначала получите заявку.,Collect the request first.
+СМЕНА %d/%d,SHIFT %d/%d
+ЭТАЖ: %d,FLOOR: %d
+ЭТАЖ: —,FLOOR: —
+Диспетчер на линии • «Продолжить» — следующая реплика,Dispatcher on the line • “Continue” for the next line
+Получить заявку,Collect the request
+СМЕНА ПРИОСТАНОВЛЕНА,SHIFT SUSPENDED
+Продолжить,Continue
+Начать смену заново,Restart the shift
+Перейти к смене 2,Go to shift 2
+Вернуться к смене 1,Return to shift 1
+СМЕНА ЗАВЕРШЕНА,SHIFT COMPLETE
+Оценка: ,Rating: 
+Начать новую смену,Start a new shift
+РАЗБОР ЗАЯВОК,REQUEST REVIEW
+Завершить разговор,End the call
+Инструктаж %d / %d,Briefing %d / %d
+Приступить,Begin
+Линия свободна. Управление лифтом находится на отдельном пульте.,The line is clear. Lift control is located on the separate console.
+Пропустить обучение,Skip the briefing
+Закрыть,Close
+"Проверено: %d / %d • верных решений: %d
+Ошибок: %d • ошибочных допусков: %d • ошибочных отказов: %d","Inspected: %d / %d • correct decisions: %d
+Errors: %d • erroneous admissions: %d • erroneous refusals: %d"
+Решение: %s • %s,Decision: %s • %s
+допустить,admit
+отклонить,refuse
+"%s • этаж %d
+По заявке: %s, %d мест, %.1f–%.1f кг
+Прибыло: %s, %d мест, %.1f кг","%s • floor %d
+Per the request: %s, %d places, %.1f–%.1f kg
+Arrived: %s, %d places, %.1f kg"
+"Оператор: Алло, это опять я. Ну что, освоился? Сегодня заявки чуть сложнее. Знаки на ящиках, количество и вес проверяй как вчера. На границах диапазона груз по-прежнему разрешён.","Operator: Hello, it is me again. So, have you settled in? Today the requests are a little harder. Check the marks on the crates, the quantity and the weight as you did yesterday. At the boundaries of the range the cargo is still permitted."
+"Оператор: Ещё сверяй этаж на табло внутри кабины или на телевизоре с этажом в заявке. И запомни: людей в грузовом лифте быть не должно. Если этаж другой или кто-то стоит внутри — отклоняй, даже когда с ящиками всё в порядке. Свет иногда моргает; само по себе это не повод возвращать груз.","Operator: Also compare the floor on the display inside the cabin, or on the television, with the floor on the request. And remember: there must be no people in the freight lift. If the floor is different, or someone is standing inside — refuse it, even when the crates are in order. The light sometimes flickers; that alone is no reason to send the cargo back."
+"Оператор: Не торопись с решением. Если сомневаешься, ещё раз посмотри в кабину и перечитай лист. Разбор, как обычно, получишь в конце смены. Ладно, включаю факс. Удачной работы.","Operator: Do not rush the decision. If in doubt, look into the cabin once more and reread the sheet. The review, as usual, will come at the end of the shift. Right, I am starting the fax. Good luck with the work."
+Начать игру,Start game
+Настройки,Settings
+Создатели,Credits
+Выйти,Quit
+Продолжить смену,Continue shift
+Найдена сохранённая смена. Продолжить с того же места?,A saved shift was found. Continue where you left off?
+Новая смена,New shift
+Язык,Language
+Русский,Russian
+English,English
+Шрифт,Font
+Дефолтный (Liberation Sans / Mono),Default (Liberation Sans / Mono)
+Пиксельный (Terminus TTF),Pixel (Terminus TTF)
+Назад,Back
+Главное меню,Main menu
+Линия диспетчера,Dispatcher line
+Александр Грудин,Alexander Grudin
+Арсений Дейс,Arseniy Deys
+Склад оборудования,Equipment warehouse
+Склад запчастей,Spare parts warehouse
+Отдел снабжения,Supply department
+Технический отдел,Technical department
+Ремонтная служба,Repair service
+Архив,Archive
+Лаборатория,Laboratory
+Хранилище,Storage vault
+Мастерская,Workshop
+Подвал,Basement
+Первый уровень,Ground level
+Технический этаж,Technical floor

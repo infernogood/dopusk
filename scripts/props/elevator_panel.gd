@@ -7,7 +7,6 @@ signal button_pressed(accepted: bool)
 
 @export var shift: ShiftController
 const ACTIONS: Array[String] = ["call", "allow", "reject", "next"]
-const TITLES: Array[String] = ["ВЫЗОВ", "ДОПУСК", "ОТКАЗ", "ДАЛЕЕ"]
 const COLORS: Array[Color] = [Color("547cba"), Color("429762"), Color("b25448"), Color("b29b56")]
 var buttons: Dictionary = {}
 var animations: Dictionary = {}
@@ -55,6 +54,11 @@ func _label(text: String, position: Vector3, size: int, pixel_size: float, paren
 	parent.add_child(label)
 	return label
 
+## Подписи кнопок пульта. `const` нельзя обернуть в `tr()`, поэтому — функция.
+func titles() -> Array[String]:
+	return [tr("ВЫЗОВ"), tr("ДОПУСК"), tr("ОТКАЗ"), tr("ДАЛЕЕ")]
+
+
 func can_activate(action: String) -> bool:
 	if get_tree().paused:
 		return false
@@ -65,13 +69,13 @@ func can_activate(action: String) -> bool:
 	return false
 
 func action_hint(action: String) -> String:
-	var name: String = {"call": "Вызвать лифт", "allow": "Допустить → получателю", "reject": "Отклонить → отправителю", "next": "Завершить смену" if shift.index == shift.requests.size() - 1 else "Следующая заявка"}.get(action, "Пульт")
+	var name: String = {"call": tr("Вызвать лифт"), "allow": tr("Допустить → получателю"), "reject": tr("Отклонить → отправителю"), "next": tr("Завершить смену") if shift.index == shift.requests.size() - 1 else tr("Следующая заявка")}.get(action, tr("Пульт"))
 	if can_activate(action):
-		return name + " • нажмите"
+		return name + tr(" • нажмите")
 	match action:
-		"call": return name + (" • заберите напечатанную заявку из факса" if not shift.document_ready else " • вызов уже выполнен")
-		"allow", "reject": return name + " • дождитесь груза и открытия дверей" if shift.phase < ShiftController.Phase.INSPECTION else name + " • решение уже принято"
-		"next": return name + " • сначала примите решение" if shift.phase != ShiftController.Phase.RESOLVED else name + " • дождитесь завершения доставки"
+		"call": return name + (tr(" • заберите напечатанную заявку из факса") if not shift.document_ready else tr(" • вызов уже выполнен"))
+		"allow", "reject": return name + tr(" • дождитесь груза и открытия дверей") if shift.phase < ShiftController.Phase.INSPECTION else name + tr(" • решение уже принято")
+		"next": return name + tr(" • сначала примите решение") if shift.phase != ShiftController.Phase.RESOLVED else name + tr(" • дождитесь завершения доставки")
 	return name
 
 func activate(action: String) -> bool:
@@ -107,11 +111,11 @@ func refresh() -> void:
 		material.albedo_color = Color.WHITE if active else Color(0.35, 0.35, 0.35)
 		material.emission_enabled = active
 		material.emission = COLORS[i] * 0.25
-	panel_status.text = ["ВЫЗОВ ГОТОВ", "ОЖИДАНИЕ ГРУЗА", "ПРОВЕРЬТЕ ГРУЗ", "ДОСТАВКА", "СМЕНА ЗАКРЫТА"][shift.phase]
+	panel_status.text = [tr("ВЫЗОВ ГОТОВ"), tr("ОЖИДАНИЕ ГРУЗА"), tr("ПРОВЕРЬТЕ ГРУЗ"), tr("ДОСТАВКА"), tr("СМЕНА ЗАКРЫТА")][shift.phase]
 	if shift.phase == ShiftController.Phase.REQUEST and not shift.document_ready:
-		panel_status.text = "ПОЛУЧИТЕ ЗАЯВКУ"
+		panel_status.text = tr("ПОЛУЧИТЕ ЗАЯВКУ")
 	if shift.phase == ShiftController.Phase.RESOLVED and shift.elevator.state == ElevatorController.State.IDLE:
-		panel_status.text = "МОЖНО ПРОДОЛЖИТЬ"
+		panel_status.text = tr("МОЖНО ПРОДОЛЖИТЬ")
 
 func reset_animation() -> void:
 	for action: String in animations:

@@ -16,15 +16,15 @@ func _init(source: CargoRequest, allow: bool, violations: PackedStringArray) -> 
 
 func outcome() -> String:
 	if correct:
-		return "Верный допуск" if allowed else "Верный отказ"
-	return "Ошибочный допуск" if allowed else "Ошибочный отказ"
+		return tr("Верный допуск") if allowed else tr("Верный отказ")
+	return tr("Ошибочный допуск") if allowed else tr("Ошибочный отказ")
 
 func route() -> String:
 	if completed:
-		return "Доставлен получателю" if allowed else "Возвращён отправителю"
-	return "Направлен получателю" if allowed else "Возвращается отправителю"
+		return tr("Доставлен получателю") if allowed else tr("Возвращён отправителю")
+	return tr("Направлен получателю") if allowed else tr("Возвращается отправителю")
 
 func explanation() -> String:
 	if reasons.is_empty():
-		return "Груз соответствует правилам." if allowed else "Груз соответствует правилам: его следовало допустить."
-	return "\n".join(reasons) + ("\nГруз следовало отклонить." if allowed else "\nОтказ обоснован.")
+		return tr("Груз соответствует правилам.") if allowed else tr("Груз соответствует правилам: его следовало допустить.")
+	return "\n".join(reasons) + (tr("\nГруз следовало отклонить.") if allowed else tr("\nОтказ обоснован."))

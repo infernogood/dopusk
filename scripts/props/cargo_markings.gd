@@ -1,6 +1,7 @@
 class_name CargoMarkings
 extends RefCounted
 
+## Ключи справочника текстур: русские названия груза из CargoRequest.*_type, перевод — только в точке вывода.
 const TEXTURES := {
 	"Оборудование": preload("res://assets/textures/cargo/equipment.png"),
 	"Запчасти": preload("res://assets/textures/cargo/spare_parts.png"),

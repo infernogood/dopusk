@@ -27,6 +27,9 @@ var document_column: VBoxContainer
 var footer: Label
 var available: bool = true
 var last_request: CargoRequest
+var font_mode: String = "default"
+## Заголовок, попавший на отпечатанный лист: тесты сверяют его с живым бланком.
+var printed_heading: String = ""
 
 func _ready() -> void:
 	# Keep the textured holder visible when its face turns away from the room light.
@@ -71,9 +74,9 @@ func _ready() -> void:
 	line.custom_minimum_size.y = 3
 	column.add_child(line)
 	body = _label(column, "", 38)
-	_label(column, "ПРАВИЛА ДОПУСКА", 33)
+	_label(column, tr("ПРАВИЛА ДОПУСКА"), 33)
 	rules_text = _label(column, "", 31)
-	footer = _label(column, "Сравните знаки на ящиках в телевизоре со знаком в заявке.\nРешение передайте на пульте.", 28)
+	footer = _label(column, tr("Сравните знаки на ящиках в телевизоре со знаком в заявке.\nРешение передайте на пульте."), 28)
 	surface = MeshInstance3D.new()
 	surface.name = "PrintedText"
 	var quad := QuadMesh.new()
@@ -90,7 +93,16 @@ func _ready() -> void:
 	base_surface_transform = surface.transform
 	_build_reading_layer()
 	shift.changed.connect(refresh)
+	apply_fonts(_settings_font())
+	var settings := get_node_or_null("/root/UiSettings")
+	if settings != null and settings.has_signal("changed"):
+		settings.changed.connect(_on_settings_changed)
 	refresh()
+
+
+func _settings_font() -> String:
+	var settings := get_node_or_null("/root/UiSettings")
+	return str(settings.font) if settings != null and "font" in settings else "default"
 
 func _label(parent: Node, text: String, font_size: int) -> Label:
 	var label := Label.new()
@@ -101,19 +113,43 @@ func _label(parent: Node, text: String, font_size: int) -> Label:
 	parent.add_child(label)
 	return label
 
-func refresh() -> void:
+
+## Шрифт бланка из `res://assets/fonts/` по настройке (default|pixel).
+## Печатный бланк — машинописный документ, поэтому везде моноширинный:
+## в `default` это Liberation Mono (как было), в `pixel` — Terminus TTF.
+func apply_fonts(mode: String) -> void:
+	font_mode = mode if mode in ["default", "pixel"] else "default"
+	var body_font := UiTheme.fonts(font_mode).get("mono") as Font
+	if body_font == null:
+		return
+	for node: Node in document_column.find_children("*", "Label", true, false):
+		var label := node as Label
+		if label != null:
+			label.add_theme_font_override("font", body_font)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Настройка сменилась: и шрифт бланка, и подписи (язык).
+func _on_settings_changed() -> void:
+	var settings := get_node_or_null("/root/UiSettings")
+	apply_fonts(str(settings.font) if settings != null else "default")
+	refresh(true)
+
+
+## `force` нужен при смене языка: заявка та же, но подписи бланка другие.
+func refresh(force: bool = false) -> void:
 	var request := shift.current_request()
-	if request == null or request == last_request:
+	if request == null or (request == last_request and not force):
 		return
 	last_request = request
 	var extended_rules := shift.rules.check_floor or shift.rules.reject_passengers
 	document_column.add_theme_constant_override("separation", 16 if extended_rules else 26)
 	rules_text.add_theme_font_size_override("font_size", 28 if extended_rules else 31)
-	footer.text = "Сравните знаки на ящиках с заявкой.\nРешение — на пульте." if extended_rules else "Сравните знак на заявке со знаками на ящиках в телевизоре.\nРешение передайте на пульте."
-	service_heading.text = "ГРУЗОВАЯ СЛУЖБА / СМЕНА %02d" % shift.shift_number
-	heading.text = "ЗАЯВКА № " + request.request_id
+	footer.text = tr("Сравните знаки на ящиках с заявкой.\nРешение — на пульте.") if extended_rules else tr("Сравните знак на заявке со знаками на ящиках в телевизоре.\nРешение передайте на пульте.")
+	service_heading.text = tr("ГРУЗОВАЯ СЛУЖБА / СМЕНА %02d") % shift.shift_number
+	heading.text = tr("ЗАЯВКА № ") + request.request_id
 	cargo_icon.texture = CargoMarkings.texture_for(request.expected_type)
-	body.text = "От: %s\nЭтаж: %d\n\nГруз: %s\nМест: %d\nМасса: %.1f–%.1f кг" % [request.sender, request.floor_number, request.expected_type, request.expected_count, request.min_mass, request.max_mass]
+	body.text = tr("От: %s\nЭтаж: %d\n\nГруз: %s\nМест: %d\nМасса: %.1f–%.1f кг") % [tr(request.sender), request.floor_number, tr(request.expected_type), request.expected_count, request.min_mass, request.max_mass]
 	rules_text.text = shift.rules.description()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
@@ -220,6 +256,11 @@ func receive_document() -> void:
 		image = Image.create(1, 1, false, Image.FORMAT_RGB8)
 		image.fill(Color("eee9d9"))
 	else:
+		# Снимок обязан совпасть с тем, что написано сейчас: без принудительной
+		# отрисовки на лист попадал предыдущий кадр (бланк на старом языке).
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		RenderingServer.force_draw(false)
+		printed_heading = heading.text
 		image = viewport.get_texture().get_image()
 	var material := surface.material_override.duplicate() as StandardMaterial3D
 	material.albedo_texture = ImageTexture.create_from_image(image)
