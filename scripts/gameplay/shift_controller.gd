@@ -57,6 +57,46 @@ func _apply_shift(shift_index: int) -> void:
 	requests = shifts[shift_index].requests.duplicate()
 	rules = shifts[shift_index].rules
 
+
+## Восстанавливает смену из снимка `SaveService` (`user://session.json`).
+## Журнал пересобирается из записанных решений: правила детерминированы,
+## поэтому вердикты восстанавливаются без хранения полных карточек заявок.
+func restore_session(data: Dictionary) -> bool:
+	if data.is_empty():
+		return false
+	if not start_shift(int(data.get("shift_number", 1))):
+		return false
+	var saved_index := clampi(int(data.get("request_index", 0)), 0, requests.size())
+	var saved_decisions: Array = data.get("decisions", [])
+	journal.clear()
+	decisions.clear()
+	for i in mini(saved_index, saved_decisions.size()):
+		if i >= requests.size():
+			break
+		var request := requests[i]
+		var allow := bool(saved_decisions[i])
+		var record := DeliveryRecord.new(request, allow, RuleEvaluator.evaluate(request, rules))
+		record.completed = true
+		journal.append(record)
+		decisions.append(record.correct)
+	index = saved_index
+	score = int(data.get("score", 0))
+	document_ready = bool(data.get("document_ready", document_ready))
+	passenger_present = bool(data.get("passenger_present", false))
+	closing_call_pending = bool(data.get("closing_call_pending", false))
+	# Лифт после перезапуска пуст: незавершённые состояния возвращаем к вызову.
+	match int(data.get("phase", int(Phase.REQUEST))):
+		int(Phase.RESOLVED):
+			phase = Phase.RESOLVED
+		int(Phase.FINISHED):
+			phase = Phase.FINISHED
+		_:
+			phase = Phase.REQUEST
+			closing_call_pending = false
+	feedback = ""
+	changed.emit()
+	return true
+
 func current_request() -> CargoRequest:
 	if index >= requests.size():
 		return null
@@ -90,7 +130,7 @@ func decide(allow: bool) -> void:
 	decisions.append(record.correct)
 	if record.correct:
 		score += 1
-	feedback = ("Допуск принят." if allow else "Отказ принят.") + "\n" + record.route() + "."
+	feedback = (tr("Допуск принят.") if allow else tr("Отказ принят.")) + "\n" + record.route() + "."
 	changed.emit()
 	notification.emit()
 
@@ -131,7 +171,7 @@ func _on_delivery_completed() -> void:
 	if not journal.is_empty() and phase == Phase.RESOLVED:
 		var record := journal.back() as DeliveryRecord
 		record.completed = true
-		feedback = ("Допуск принят." if record.allowed else "Отказ принят.") + "\n" + record.route() + "."
+		feedback = (tr("Допуск принят.") if record.allowed else tr("Отказ принят.")) + "\n" + record.route() + "."
 	changed.emit()
 	notification.emit()
 
@@ -144,6 +184,6 @@ func error_count(allowed: bool) -> int:
 
 func assessment() -> String:
 	if journal.is_empty():
-		return "Нет завершённых проверок"
+		return tr("Нет завершённых проверок")
 	var errors := error_count(true) + error_count(false)
-	return "Без ошибок" if errors == 0 else "Есть нарушения допуска"
+	return tr("Без ошибок") if errors == 0 else tr("Есть нарушения допуска")
