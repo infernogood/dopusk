@@ -33,6 +33,7 @@ func run() -> void:
 	crt = scene.get_node("CRTDisplay")
 	Engine.time_scale = speed
 	await process_frame
+	await start_from_menu()
 	started = Time.get_ticks_msec()
 	await select_item("Телефон")
 	for page in 4:
@@ -84,6 +85,16 @@ func run() -> void:
 	scene.queue_free()
 	await create_timer(0.3).timeout
 	quit()
+
+func start_from_menu() -> void:
+	## В GUI-запуске игра открывается в главном меню — игрок сначала жмёт «Начать игру».
+	var mode: MenuMode = scene.get_node_or_null("MenuMode") as MenuMode
+	if mode == null or not mode.blocks_interaction():
+		return
+	mode.start_game(false)
+	await wait_until(func() -> bool: return mode.mode == MenuMode.Mode.PLAY and not scene.get_node("DeskCamera").is_transitioning(), "Выход из меню")
+	assert(ui.visible, "HUD must be visible after starting from the menu")
+
 
 func select_item(item: String) -> void:
 	await dwell(0.8, "Управление")
