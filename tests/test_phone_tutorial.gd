@@ -17,6 +17,7 @@ func run() -> void:
 	assert(ui.tutorial_hint.text.contains("ВХОДЯЩИЙ"))
 	ui.open_item("Телефон")
 	assert(tutorial.answered and not tutorial.ringing() and tutorial.ring_timer.is_stopped())
+	await assert_phone_panel_fit(ui)
 	if DisplayServer.get_name() == "headless":
 		tutorial.advance()
 	else:
@@ -82,6 +83,40 @@ func run() -> void:
 	scene.queue_free()
 	await create_timer(0.3).timeout
 	quit()
+
+func assert_phone_panel_fit(ui: OperatorUI) -> void:
+	var settings := root.get_node_or_null("UiSettings")
+	if settings == null:
+		assert_phone_close_gap(ui)
+		return
+	var previous_language := str(settings.get("language"))
+	var previous_font := str(settings.get("font"))
+	for locale: String in ["ru", "en"]:
+		for font_mode: String in ["default", "pixel"]:
+			settings.call("set_language", locale)
+			settings.call("set_font", font_mode)
+			for _frame in range(5):
+				await process_frame
+			assert_phone_close_gap(ui)
+	settings.call("set_language", previous_language)
+	settings.call("set_font", previous_font)
+	for _frame in range(5):
+		await process_frame
+
+func assert_phone_close_gap(ui: OperatorUI) -> void:
+	var close_button: Button
+	for node: Node in ui.content.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button.text == tr("Закрыть"):
+			close_button = button
+			break
+	assert(close_button != null, "Phone tutorial must have a close button")
+	var lower_gap := ui.modal.get_global_rect().end.y - close_button.get_global_rect().end.y
+	var expected_padding := ui._px(24.0)
+	assert(lower_gap >= expected_padding - 1.0 and lower_gap <= ui._px(32.0),
+		"Phone tutorial lower padding should stay near 24 dp, got %.1f px" % lower_gap)
+	assert(not ui.modal_scroll.get_v_scroll_bar().visible,
+		"Phone tutorial must fit without a vertical scrollbar")
 
 func press_button(ui: OperatorUI, caption: String, touch: bool) -> void:
 	for button: Button in ui.content.find_children("*", "Button", true, false):
