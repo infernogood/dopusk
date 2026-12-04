@@ -36,7 +36,7 @@ var body_font: Font
 var heading_font: Font
 var ui_scale: float = 1.0
 var safe: Dictionary = {"l": 0.0, "t": 0.0, "r": 0.0, "b": 0.0}
-var font_mode: String = "default"
+var font_mode: String = "pixel"
 var ui_root: Control
 var phone_card: VBoxContainer
 ## Сходимость высоты бокового окна: реплики с автопереносом меряются не сразу.
@@ -156,12 +156,12 @@ func _settings_font() -> String:
 	var settings := get_node_or_null(SETTINGS_SERVICE)
 	if settings != null and "font" in settings:
 		return str(settings.font)
-	return "default"
+	return "pixel"
 
 ## Перезагружает шрифты подписи/текста/заголовков для режима `default|pixel`.
 ## Никаких системных шрифтов: только .ttf из res://assets/fonts.
 func _reload_fonts(mode: String) -> void:
-	font_mode = mode if mode in ["default", "pixel"] else "default"
+	font_mode = mode if mode in ["default", "pixel"] else "pixel"
 	var set: Dictionary = UiTheme.fonts(font_mode)
 	hud_font = set.get("mono") as Font
 	body_font = set.get("sans") as Font

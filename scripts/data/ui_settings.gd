@@ -22,7 +22,7 @@ const TRANSLATION_PATH := "res://locales/strings.en.translation"
 const SUPPORTED_LANGUAGES: Array[String] = ["ru", "en"]
 const SUPPORTED_FONTS: Array[String] = ["default", "pixel"]
 const DEFAULT_LANGUAGE := "ru"
-const DEFAULT_FONT := "default"
+const DEFAULT_FONT := "pixel"
 
 signal changed
 
@@ -94,9 +94,9 @@ func set_font(mode: String) -> void:
 
 
 ## Глобальный шрифт по умолчанию.
-## В `project.godot` прописан `gui/theme/custom_font = LiberationMono`, поэтому
+## В `project.godot` прописан `gui/theme/custom_font = TerminusTTF`, поэтому
 ## контролы без явного оверрайда (бланк заявки в SubViewport, метки CRT)
-## оставались гладкими в пиксельном режиме. Держим фолбэк в соответствии
+## оставались бы гладкими при смене режима. Держим фолбэк в соответствии
 ## с настройкой: любой новый Label/Button сразу получает нужное семейство.
 func _apply_font() -> void:
 	var body := UiTheme.fonts(font).get("sans") as Font

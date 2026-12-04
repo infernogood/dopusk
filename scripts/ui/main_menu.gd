@@ -699,7 +699,7 @@ func _settings_font() -> String:
 	var settings := _settings_service()
 	if settings != null and "font" in settings:
 		return str(settings.font)
-	return "default"
+	return "pixel"
 
 
 func _has_session() -> bool:
