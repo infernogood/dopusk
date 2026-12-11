@@ -17,6 +17,7 @@ var floor_label: Label
 var status: Label
 var hint: Label
 var modal: PanelContainer
+var modal_scroll: ScrollContainer
 var content: VBoxContainer
 var current_item: String = ""
 var paused: bool = false
@@ -35,9 +36,14 @@ var body_font: Font
 var heading_font: Font
 var ui_scale: float = 1.0
 var safe: Dictionary = {"l": 0.0, "t": 0.0, "r": 0.0, "b": 0.0}
-var font_mode: String = "default"
+var font_mode: String = "pixel"
 var ui_root: Control
 var phone_card: VBoxContainer
+## Сходимость высоты бокового окна: реплики с автопереносом меряются не сразу.
+var _laid_side_height := -1.0
+var _side_fit := 0
+## Сходимость высоты паузы: контент строится уже после первого замера.
+var _pause_fit := 0
 
 const INK := UiTheme.INK
 const MUTED := UiTheme.MUTED
@@ -64,8 +70,9 @@ func _ready() -> void:
 	guidance_card = PanelContainer.new()
 	guidance_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	guidance_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	guidance_card.add_theme_stylebox_override("panel", _surface(Color(0.075, 0.075, 0.072, 0.96), Color("4c4c48"), 12, 16))
+	guidance_card.add_theme_stylebox_override("panel", _card_style(Color(0.051, 0.043, 0.035, 0.86), int(_px(16.0)), 3, UiTheme.ACCENT))
 	ui_root.add_child(guidance_card)
+	UiTheme.add_grain(guidance_card, 0.05)
 	var task_row := HBoxContainer.new()
 	task_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	task_row.add_theme_constant_override("separation", _fs(16))
@@ -108,23 +115,28 @@ func _ready() -> void:
 	pause_button.accessibility_name = tr("Пауза")
 	pause_button.icon = _pause_icon()
 	pause_button.add_theme_constant_override("icon_max_width", int(_px(22.0)))
+	# Кнопки стоят прямо на 3D-сцене: им нужна своя полупрозрачная тёмная плашка.
+	_plate_button(back_button, 16.0)
+	_plate_button(pause_button, 16.0)
 	overlay = Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(overlay)
 	shade = ColorRect.new()
-	shade.color = Color(0.02, 0.02, 0.02, 0.78)
+	shade.color = Color(0.02, 0.02, 0.02, 0.55)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(shade)
 	modal = PanelContainer.new()
 	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(modal)
-	modal.add_theme_stylebox_override("panel", _surface(Color(0.065, 0.065, 0.063, 0.97), Color("50504b"), 14, 26))
-	var scroll := ScrollContainer.new()
-	modal.add_child(scroll)
+	modal.add_theme_stylebox_override("panel", UiTheme.window(Color(0.051, 0.043, 0.035, 0.86), 24.0, ui_scale))
+	UiTheme.add_grain(modal, 0.055)
+	modal_scroll = ScrollContainer.new()
+	modal_scroll.name = "ModalScroll"
+	modal.add_child(modal_scroll)
 	content = VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", _fs(18))
-	scroll.add_child(content)
+	modal_scroll.add_child(content)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	shift.changed.connect(refresh)
 	var settings := get_node_or_null(SETTINGS_SERVICE)
@@ -144,12 +156,12 @@ func _settings_font() -> String:
 	var settings := get_node_or_null(SETTINGS_SERVICE)
 	if settings != null and "font" in settings:
 		return str(settings.font)
-	return "default"
+	return "pixel"
 
 ## Перезагружает шрифты подписи/текста/заголовков для режима `default|pixel`.
 ## Никаких системных шрифтов: только .ttf из res://assets/fonts.
 func _reload_fonts(mode: String) -> void:
-	font_mode = mode if mode in ["default", "pixel"] else "default"
+	font_mode = mode if mode in ["default", "pixel"] else "pixel"
 	var set: Dictionary = UiTheme.fonts(font_mode)
 	hud_font = set.get("mono") as Font
 	body_font = set.get("sans") as Font
@@ -172,21 +184,25 @@ func _apply_theme() -> void:
 		theme.default_font = body_font
 	theme.default_font_size = _fs(20)
 	theme.set_color("font_color", "Label", INK)
+	# Тень текста: надписи читаются на любом фоне 3D-сцены без плашек.
+	theme.set_color("font_shadow_color", "Label", UiTheme.SHADOW)
+	theme.set_constant("shadow_offset_x", "Label", 1)
+	theme.set_constant("shadow_offset_y", "Label", 2)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		theme.set_stylebox(state, "Button", UiTheme.button(state, ui_scale, 16.0))
 	theme.set_color("font_color", "Button", INK)
-	theme.set_color("font_hover_color", "Button", Color.WHITE)
+	theme.set_color("font_hover_color", "Button", INK)
+	theme.set_color("font_focus_color", "Button", INK)
 	theme.set_color("font_pressed_color", "Button", INK)
-	theme.set_color("font_disabled_color", "Button", Color("777773"))
+	theme.set_color("font_disabled_color", "Button", MUTED)
+	theme.set_color("font_shadow_color", "Button", UiTheme.SHADOW)
+	theme.set_constant("shadow_offset_x", "Button", 1)
+	theme.set_constant("shadow_offset_y", "Button", 2)
 	theme.set_font_size("font_size", "Button", _fs(19))
-	var track := UiTheme.button("disabled", ui_scale, 2.0, 3)
-	track.bg_color = Color("20201f")
-	track.border_color = Color("20201f")
+	var track := UiTheme.window(Color(0.051, 0.043, 0.035, 0.88), 2.0, ui_scale)
 	theme.set_stylebox("scroll", "VScrollBar", track)
 	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		var grab := UiTheme.button("normal", ui_scale, 2.0, 3)
-		grab.bg_color = Color("646460")
-		grab.border_color = Color("646460")
+		var grab := UiTheme.window(Color(0.788, 0.478, 0.239, 0.72), 2.0, ui_scale)
 		theme.set_stylebox(state, "VScrollBar", grab)
 	ui_root.theme = theme
 
@@ -257,12 +273,18 @@ func _hud_plate(parent: Control, right: bool) -> PanelContainer:
 	var plate := PanelContainer.new()
 	plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT if right else Control.PRESET_TOP_LEFT)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var style := _card_style(Color(0.051, 0.043, 0.035, 0.84), int(_px(9.0)), 2, UiTheme.ACCENT)
+	if right:
+		style.border_width_left = 0
+		style.border_width_right = 2
+	plate.add_theme_stylebox_override("panel", style)
 	parent.add_child(plate)
 	var block := VBoxContainer.new()
+	block.name = "HudText"
 	block.add_theme_constant_override("separation", _fs(5))
 	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(block)
+	UiTheme.add_grain(plate, 0.045)
 	return plate
 
 func _hud_label(plate: PanelContainer, right: bool = false) -> Label:
@@ -273,25 +295,64 @@ func _hud_label(plate: PanelContainer, right: bool = false) -> Label:
 		label.add_theme_font_override("font", hud_font)
 	label.add_theme_font_size_override("font_size", _fs(22))
 	label.add_theme_color_override("font_color", INK)
-	plate.get_child(0).add_child(label)
+	var block := plate.find_child("HudText", false, false) as VBoxContainer
+	if block != null:
+		block.add_child(label)
 	return label
 
 func _hud_rule(parent: Node) -> void:
 	var line := HSeparator.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxLine.new()
-	style.color = Color(0.5, 0.5, 0.48, 0.45)
+	style.color = UiTheme.LINE
 	style.thickness = 1
 	line.add_theme_stylebox_override("separator", style)
 	parent.add_child(line)
+
+
+## Карточка/подложка: только заливка и одна линия слева (без рамок по периметру).
+func _card_style(fill: Color, padding: int, left_width: int = 0, left_color: Color = Color(0, 0, 0, 0)) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.set_corner_radius_all(0)
+	style.set_border_width_all(0)
+	style.set_content_margin_all(maxi(1, padding))
+	if left_width > 0:
+		style.border_width_left = left_width
+		style.border_color = left_color
+	return style
+
+
+## Кнопка на 3D-сцене: своя матовая плашка в normal, плашки темы — в остальных состояниях.
+func _plate_button(button: Button, padding: float) -> void:
+	if button == null:
+		return
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		var style := UiTheme.button(state, ui_scale, padding)
+		if state == "normal":
+			style.bg_color = Color(0.051, 0.043, 0.035, 0.86)
+		button.add_theme_stylebox_override(state, style)
 
 func _button(parent: Node, text: String, action: Callable, disabled: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(maxf(_px(150.0), 96.0), maxf(_px(48.0), MIN_TOUCH))
 	button.disabled = disabled
+	for state: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+		button.add_theme_color_override(state, INK)
 	button.pressed.connect(action)
 	parent.add_child(button)
+	return button
+
+## Кнопка меню паузы: в покое едва заметная плашка — четыре строки не должны
+## выглядеть голым текстом на матовом окне.
+func _pause_button(parent: Node, caption: String, action: Callable, disabled: bool = false) -> Button:
+	var button := _button(parent, caption, action, disabled)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		var style := UiTheme.button(state, ui_scale, 14.0)
+		if state == "normal":
+			style.bg_color = Color(0.925, 0.894, 0.824, 0.045)
+		button.add_theme_stylebox_override(state, style)
 	return button
 
 func _label(text: String, size: int = 21, parent: Node = null) -> Label:
@@ -321,11 +382,17 @@ func refresh() -> void:
 	# The final shift signal arrives before the panel's action_taken signal closes it.
 	if shift.phase == ShiftController.Phase.FINISHED and shift.closing_call_pending and current_item != "Телефон":
 		current_item = ""
+	# Новое содержимое — новая сходимость высоты окна.
+	_laid_side_height = -1.0
+	_side_fit = 0
+	_pause_fit = 0
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
-	content.add_theme_constant_override("separation", _fs(12 if paused else 18))
-	content.size_flags_vertical = Control.SIZE_EXPAND_FILL if paused else Control.SIZE_FILL
+	# Итоги смены — тоже компактные: запись журнала не должна срезаться посреди глифов.
+	var compact := paused or current_item == "Телефон" or (shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending)
+	content.add_theme_constant_override("separation", _fs(12 if compact else 18))
+	content.size_flags_vertical = Control.SIZE_FILL
 	content.alignment = BoxContainer.ALIGNMENT_BEGIN
 	shift_number = shift.shift_number
 	shift_count = shift.shift_count
@@ -342,6 +409,9 @@ func refresh() -> void:
 		tutorial_hint.text = fax.guidance()
 		tutorial_hint.visible = not tutorial_hint.text.is_empty()
 	var blocking := paused or (shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending)
+	if modal_scroll != null:
+		modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		modal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if paused else ScrollContainer.SCROLL_MODE_AUTO
 	back_button.visible = not current_item.is_empty() and not blocking
 	guidance_card.visible = tutorial_hint.visible and not blocking
 	guidance_title.text = tr("Получить заявку") if shift.phase == ShiftController.Phase.REQUEST else tr("ТЕКУЩАЯ ЗАДАЧА")
@@ -351,7 +421,8 @@ func refresh() -> void:
 	overlay.visible = wide or current_item == "Телефон"
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP if wide else Control.MOUSE_FILTER_IGNORE
 	shade.visible = wide
-	_layout_modal()
+	# Окно верстается в КОНЦЕ refresh(): контент (и высота паузы) ещё не построен,
+	# ранний _layout_modal() зажимал паузу в минимум 140 px со скроллом.
 	view_changed.emit("" if shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending else current_item)
 	if not overlay.visible:
 		return
@@ -365,19 +436,16 @@ func refresh() -> void:
 		content.add_child(pause_mark)
 		var title := _label(tr("СМЕНА ПРИОСТАНОВЛЕНА"), 24)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var header_gap := Control.new()
-		header_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		content.add_child(header_gap)
-		_button(content, tr("Продолжить"), func() -> void: pause_requested.emit())
-		_button(content, tr("Начать смену заново"), func() -> void: restart_requested.emit())
-		if shift.has_shift(2) and shift_number == 1:
-			_button(content, tr("Перейти к смене 2"), func() -> void: shift_requested.emit(2))
-		elif shift.has_shift(1) and shift_number == 2:
-			_button(content, tr("Вернуться к смене 1"), func() -> void: shift_requested.emit(1))
-		_button(content, tr("Главное меню"), func() -> void: menu_requested.emit())
-		var bottom_gap := Control.new()
-		bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		content.add_child(bottom_gap)
+		_hud_rule(content)
+		_pause_button(content, tr("Продолжить"), func() -> void: pause_requested.emit())
+		_pause_button(content, tr("Начать смену заново"), func() -> void: restart_requested.emit())
+		if shift_number == 2 and shift.has_shift(1):
+			_pause_button(content, tr("Вернуться к смене 1"), func() -> void: shift_requested.emit(1))
+		else:
+			_pause_button(content, tr("Перейти к смене 2"), func() -> void: shift_requested.emit(2), not shift.has_shift(2))
+		_pause_button(content, tr("Главное меню"), func() -> void: menu_requested.emit())
+		# Все кнопки уже в дереве: только теперь меряем полную высоту окна.
+		_layout_modal()
 		return
 	if shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending:
 		_heading(tr("СМЕНА ЗАВЕРШЕНА"), "document")
@@ -389,14 +457,16 @@ func refresh() -> void:
 		_label(tr("РАЗБОР ЗАЯВОК"), 24)
 		for record: DeliveryRecord in shift.journal:
 			_record_card(record)
+		_layout_modal()
 		return
-	_heading(tr(current_item).to_upper(), "")
+	# Заголовок окна предмета компактнее служебного: телефон не должен скроллиться.
+	_heading(tr(current_item).to_upper(), "", 24)
 	match current_item:
 		"Телефон":
 			_phone_header()
 			if tutorial != null:
-				var speech := _label(tutorial.phone_text(), 22)
-				speech.add_theme_constant_override("line_spacing", _fs(6))
+				var speech := _label(tutorial.phone_text(), 24)
+				speech.add_theme_constant_override("line_spacing", _fs(5))
 				if shift.closing_call_pending:
 					_button(content, tr("Завершить разговор"), tutorial.finish_call)
 				elif tutorial.active():
@@ -412,10 +482,24 @@ func refresh() -> void:
 						advance.custom_minimum_size.x = maxf(_px(230.0), 160.0)
 						advance.icon = load("res://assets/ui/arrow.svg")
 						advance.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-						# Шеврон не должен упираться в рамку.
+						# Шеврон не должен упираться в край плашки.
 						advance.add_theme_constant_override("h_separation", int(_px(18.0)))
 						advance.add_theme_constant_override("icon_max_width", int(_px(18.0)))
-						advance.add_theme_stylebox_override("normal", _surface(Color("373734"), Color("86867e"), 8, 16))
+						# Главное действие — светлая плотная плашка с тёмным текстом:
+						# полупрозрачная полоска не читалась как «главная» рядом с вторичными.
+						for state: String in ["normal", "hover", "hover_pressed", "pressed", "focus"]:
+							var plate := UiTheme.button(state, ui_scale, 16.0)
+							if state == "normal":
+								plate.bg_color = Color(UiTheme.INK.r, UiTheme.INK.g, UiTheme.INK.b, 0.88)
+							elif state == "pressed":
+								plate.bg_color = UiTheme.PRESSED_BAND
+							elif state == "focus":
+								plate.bg_color = UiTheme.FOCUS_BAND
+							advance.add_theme_stylebox_override(state, plate)
+						for key: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+							advance.add_theme_color_override(key, Color("0B0C0D"))
+						for key: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+							advance.add_theme_color_override(key, Color("0B0C0D"))
 
 			else:
 				_label(tr("Линия свободна. Управление лифтом находится на отдельном пульте."))
@@ -426,6 +510,7 @@ func refresh() -> void:
 	if tutorial != null and tutorial.active():
 		_secondary_button(secondary, tr("Пропустить обучение"), tutorial.skip)
 	_secondary_button(secondary, tr("Закрыть"), close)
+	_layout_modal()
 
 
 func _summary() -> void:
@@ -434,13 +519,11 @@ func _summary() -> void:
 
 func _record_card(record: DeliveryRecord) -> void:
 	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("20201e")
-	style.border_color = Color("666660") if record.correct else Color("aaaaa0")
-	style.set_corner_radius_all(8)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(int(_px(14.0)))
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", _card_style(
+		Color(0.925, 0.894, 0.824, 0.045),
+		int(_px(14.0)),
+		2,
+		Color(0.788, 0.478, 0.239, 0.62) if record.correct else Color(0.65, 0.62, 0.56, 0.48)))
 	content.add_child(card)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", _fs(6))
@@ -453,63 +536,37 @@ func _record_card(record: DeliveryRecord) -> void:
 Прибыло: %s, %d мест, %.1f кг") % [tr(request.sender), request.floor_number, tr(request.expected_type), request.expected_count, request.min_mass, request.max_mass, tr(request.actual_type), request.actual_count, request.actual_mass], 18, column)
 	_label(record.explanation(), 18, column)
 
-
-func _surface(fill: Color, edge: Color, radius: int, padding: int) -> StyleBoxFlat:
-	return UiTheme.window(fill, edge, float(padding), ui_scale, radius)
-
-
-## Шапка карточки звонка: иконка телефона, «Телефон» и этаж.
+## Шапка карточки звонка: иконка телефона и подпись с этажом — без коробки.
 func _phone_header() -> void:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiTheme.window(Color(0.1, 0.1, 0.096, 0.82), UiTheme.FRAME, 12.0, ui_scale))
-	content.add_child(card)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", _fs(12))
-	card.add_child(row)
-	_badge(row, "phone", int(_px(44.0)))
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	column.add_theme_constant_override("separation", _fs(2))
-	row.add_child(column)
-	var title := Label.new()
-	title.text = tr("Линия диспетчера")
-	if heading_font != null:
-		title.add_theme_font_override("font", heading_font)
-	title.add_theme_font_size_override("font_size", _fs(19))
-	column.add_child(title)
 	var request := shift.current_request()
-	var floor_text := Label.new()
-	floor_text.text = tr("ЭТАЖ: %d") % request.floor_number if request != null else tr("ЭТАЖ: —")
-	floor_text.add_theme_font_size_override("font_size", _fs(15))
-	floor_text.add_theme_color_override("font_color", MUTED)
-	column.add_child(floor_text)
+	var caption := Label.new()
+	caption.text = tr("Линия диспетчера") + " • " + (tr("ЭТАЖ: %d") % request.floor_number if request != null else tr("ЭТАЖ: —"))
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.add_theme_font_size_override("font_size", _fs(15))
+	caption.add_theme_color_override("font_color", MUTED)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(caption)
 
-func _badge(parent: Node, icon: String, side: int) -> void:
-	var badge := PanelContainer.new()
-	badge.custom_minimum_size = Vector2(side, side)
-	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_theme_stylebox_override("panel", _surface(Color("30302d"), Color("55554f"), 9, 10))
-	parent.add_child(badge)
-	var image := TextureRect.new()
-	image.texture = load("res://assets/ui/%s.svg" % icon)
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(image)
 
-func _heading(title: String, icon: String) -> void:
+func _heading(title: String, icon: String, size: int = 29) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", _fs(20))
 	content.add_child(row)
 	if not icon.is_empty():
-		_badge(row, icon, int(_px(52.0)))
+		var glyph := TextureRect.new()
+		glyph.texture = load("res://assets/ui/%s.svg" % icon)
+		glyph.modulate = INK
+		glyph.custom_minimum_size = Vector2(_px(28.0), _px(28.0))
+		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(glyph)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(column)
-	var heading := _label(title, 29, column)
+	var heading := _label(title, size, column)
 	if heading_font != null:
 		heading.add_theme_font_override("font", heading_font)
 	_hud_rule(column)
@@ -519,25 +576,18 @@ func _secondary_button(parent: Node, caption: String, action: Callable) -> void:
 	button.custom_minimum_size = Vector2(maxf(_px(120.0), 96.0), maxf(_px(54.0), MIN_TOUCH))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", _fs(17))
-	# Вторичные кнопки чуть светлее приглушённого текста: на экране Авроры
-	# в тёмном цеху MUTED читается плохо.
-	button.add_theme_color_override("font_color", Color("c6c6c1"))
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	# Every state uses identical padding so hover never clips the caption.
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", INK)
+	# Отступы во всех состояниях одинаковы, меняется только плашка подсветки.
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var style := UiTheme.button(state, ui_scale, 16.0)
 		if state == "normal":
-			style.bg_color = Color(0, 0, 0, 0)
-			style.border_color = Color("55554f")
-		elif state == "hover":
-			style.bg_color = Color("41413e")
-		elif state == "pressed":
-			style.bg_color = Color("222221")
+			style.bg_color = Color(0.925, 0.894, 0.824, 0.04)
 		button.add_theme_stylebox_override(state, style)
 
 func _pause_icon() -> ImageTexture:
 	var image := Image.new()
-	image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g fill="#eeeeec"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></g></svg>')
+	image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g fill="#ECE4D2"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></g></svg>')
 	return ImageTexture.create_from_image(image)
 
 func _layout_modal() -> void:
@@ -548,30 +598,84 @@ func _layout_modal() -> void:
 	var inner := Vector2(
 		maxf(320.0, viewport_size.x - float(safe["l"]) - float(safe["r"]) - margin * 2.0),
 		maxf(240.0, viewport_size.y - float(safe["t"]) - float(safe["b"]) - margin * 2.0))
-	# Единый полупрозрачный стиль окна: радиус 8, альфа 0.78–0.85, рамка 1 px.
-	var window_alpha := 0.85 if paused else (0.82 if current_item == "Телефон" else 0.9)
-	modal.add_theme_stylebox_override("panel", UiTheme.window(Color(0.065, 0.065, 0.063, window_alpha), UiTheme.FRAME, 22.0, ui_scale))
+	# Матовое окно без рамки: пауза плотнее (сквозь 0.84 читается бланк
+	# на столе), телефон — 0.84, итоги смены — 0.80.
+	var fill_alpha := 0.86
+	var window_style := UiTheme.window(Color(0.051, 0.043, 0.035, fill_alpha), 24.0, ui_scale)
+	if current_item == "Телефон" and not paused:
+		# Единственная тонкая янтарная полоса: без вложенных рамок.
+		window_style.border_width_left = 3
+		window_style.border_color = UiTheme.ACCENT
+	modal.add_theme_stylebox_override("panel", window_style)
 	if paused:
 		var width := minf(_px(500.0), inner.x)
-		var height := minf(_px(460.0), inner.y)
+		var content_width := maxf(120.0, width - _px(48.0))
+		# Label с автопереносом считает мин. высоту от своей ширины и кэширует её:
+		# ширину назначаем ДО замера, иначе «СМЕНА ПРИОСТАНОВЛЕНА» меряется
+		# по нулевой ширине («столбиком») и окно вырастает до низа экрана.
+		for child in content.get_children():
+			if child is Label and (child as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+				(child as Label).size.x = content_width
+		# Высота по содержимому: фиксированные 460 px оставляли мёртвую зону
+		# под «Главное меню» при 23 px над заголовком.
+		var height := clampf(content.get_combined_minimum_size().y + _px(48.0), maxf(_px(140.0), MIN_TOUCH), inner.y)
 		modal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		modal.offset_left = -width / 2.0
 		modal.offset_right = width / 2.0
 		modal.offset_top = -height / 2.0
 		modal.offset_bottom = height / 2.0
+		# Контент паузы строится в refresh() ДО замера. Контейнер прокрутки
+		# отключён для этой страницы, а окно включает полный минимум + padding.
+		if _pause_fit < 3:
+			_pause_fit += 1
+			call_deferred("_layout_modal")
 	elif shift.phase == ShiftController.Phase.FINISHED and not shift.closing_call_pending:
 		modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		modal.offset_left = float(safe["l"]) + _px(80.0)
 		modal.offset_right = -(float(safe["r"]) + _px(80.0))
-		modal.offset_top = float(safe["t"]) + _px(65.0)
-		modal.offset_bottom = -(float(safe["b"]) + _px(65.0))
+		# Компактнее прежних 65/65: вторая запись журнала срезалась посреди глифов.
+		modal.offset_top = float(safe["t"]) + _px(48.0)
+		modal.offset_bottom = -(float(safe["b"]) + _px(28.0))
 	else:
+		# Боковое окно (телефон/заявка/пульт) — по высоте ровно по содержимому:
+		# раньше оно тянулось до низа экрана, и под «Закрыть» оставалась
+		# мёртвая зона до 340 px (в портрете — 690 px).
+		var top := float(safe["t"]) + _px(96.0)
+		var side_width := minf(_px(680.0), inner.x)
+		if current_item == "Телефон":
+			# Телефон строит реплику с автопереносом. После смены языка/шрифта
+			# Label может сохранить высоту, измеренную при нулевой ширине; до
+			# замера окна задаём ему реальную ширину содержимого (с учётом полей).
+			var content_width := maxf(120.0, side_width - _px(48.0) - _px(3.0))
+			for node: Node in content.find_children("*", "Label", true, false):
+				var label := node as Label
+				if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+					label.size.x = content_width
+					label.update_minimum_size()
+			content.update_minimum_size()
+		var height := clampf(
+			content.get_combined_minimum_size().y + _px(52.0),
+			_px(240.0),
+			viewport_size.y - top - float(safe["b"]) - _px(24.0))
 		modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		modal.anchor_left = 1.0
-		modal.offset_left = -minf(_px(600.0), inner.x)
-		modal.offset_right = -(float(safe["r"]) + margin)
-		# Ниже верх и выше низ, чем было (140/132): кнопки «Продолжить» и «Завершить»
-		# должны попадать в окно без прокрутки, а подсказка «Esc / Назад к столу»
-		# под панелью остаётся целиком видимой (она стоит на y≈692).
-		modal.offset_top = float(safe["t"]) + _px(112.0)
-		modal.offset_bottom = -(float(safe["b"]) + _px(124.0))
+		if viewport_size.x < viewport_size.y:
+			# Портрет: ширины не хватает, чтобы окно «прижималось» к правому краю
+			# (поля выходили 110/15) — центрируем по горизонтали.
+			modal.anchor_left = 0.5
+			modal.anchor_right = 0.5
+			modal.offset_left = -side_width / 2.0
+			modal.offset_right = side_width / 2.0
+		else:
+			modal.anchor_left = 1.0
+			modal.anchor_right = 1.0
+			modal.offset_left = -side_width
+			modal.offset_right = -(float(safe["r"]) + margin)
+		modal.offset_top = top
+		modal.offset_bottom = -(viewport_size.y - (top + height))
+		# Реплика с автопереносом меряется только после получения ширины:
+		# высота сходится отложенными проходами (как у карточек главного меню),
+		# иначе футер с кнопками уходит под клип (портрет, туториал).
+		if absf(height - _laid_side_height) > 0.5 and _side_fit < 3:
+			_laid_side_height = height
+			_side_fit += 1
+			call_deferred("_layout_modal")

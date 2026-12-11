@@ -2,26 +2,36 @@ class_name UiTheme
 extends RefCounted
 ## Единая фабрика стилей интерфейса «Допуска».
 ##
-## Все окна, кнопки, бейджи и линейки собираются здесь, чтобы главное меню,
+## Все окна, кнопки и линейки собираются здесь, чтобы главное меню,
 ## HUD, пауза, журнал и окно телефона выглядели как один интерфейс.
 ##
+## Стиль — тёплый индустриальный гранж: острые углы, бумажная типографика,
+## угольные поверхности и плоские акцентные состояния.
+##
 ## Ограничения ОС Аврора:
-## * только `StyleBoxFlat` (радиус 8, альфа 0.72–0.85, рамка 1 px);
+## * только `StyleBoxFlat` (радиус 0, тёплые угольные заливки, без периметральных рамок);
 ## * только `.ttf` из `res://assets/fonts/` — `SystemFont` запрещён, потому что
 ##   шаблоны собираются с `fontconfig=no`;
 ## * все размеры умножаются на `ui_scale` (базовый вьюпорт 1280×800),
 ##   минимальная сенсорная цель — 48 dp.
 
-const INK := Color("eeeeec")
-const MUTED := Color("a3a3a0")
-const HOVER_EDGE := Color("aaaaa3")
-const FRAME := Color("50504b")
-const FRAME_SOFT := Color("62625e")
+const INK := Color("ECE4D2")
+const MUTED := Color("A69E90")
+const ACCENT := Color("C97A3D")
+## Едва заметный тёплый разделитель, 1 px.
+const LINE := Color(0.925, 0.894, 0.824, 0.14)
+## Тёплый уголь: общий диапазон поверхностей 0.84–0.88.
+const PLATE := Color(0.051, 0.043, 0.035, 0.86)
+const HOVER_BAND := Color(0.788, 0.478, 0.239, 0.12)
+const FOCUS_BAND := Color(ACCENT, 0.24)
+const PRESSED_BAND := Color(0.788, 0.478, 0.239, 0.36)
+## Тень текста: чёрная, смещение (1, 2).
+const SHADOW := Color(0, 0, 0, 0.9)
+const PANEL_GRAIN_PATH := "res://assets/ui/panel_grain.png"
 const BASE_VIEWPORT := Vector2(1280.0, 800.0)
 ## Минимальная сенсорная цель в базовых пикселях (48 dp на устройстве).
 const MIN_TOUCH := 48.0
-const RADIUS := 8
-const WINDOW_ALPHA := 0.78
+const RADIUS := 0
 
 const MONO_FONT_PATH := "res://assets/fonts/LiberationMono-Regular.ttf"
 const SANS_FONT_PATH := "res://assets/fonts/LiberationSans-Regular.ttf"
@@ -124,69 +134,66 @@ static func safe_insets(viewport_size: Vector2) -> Dictionary:
 	}
 
 
-## Стиль окна/карточки: полупрозрачная подложка, рамка 1 px, радиус 8.
-static func window(
-	fill: Color = Color(0.075, 0.075, 0.072, WINDOW_ALPHA),
-	edge: Color = FRAME,
-	padding: float = 16.0,
-	scale: float = 1.0,
-	radius: int = RADIUS
-) -> StyleBoxFlat:
-	return _surface(fill, edge, radius, padding, scale)
-
-
-## Стиль кнопки для конкретного состояния.
-## normal — тихая подложка, hover — светлая рамка, pressed — затемнение,
-## focus — рамка INK на прозрачном фоне (без двойной заливки).
-static func button(state: String, scale: float = 1.0, padding: float = 14.0, radius: int = RADIUS) -> StyleBoxFlat:
-	var fill := Color(0.16, 0.16, 0.155, 0.78)
-	var edge := FRAME_SOFT
-	match state:
-		"hover", "hover_pressed":
-			fill = Color(0.22, 0.22, 0.21, 0.86)
-			edge = HOVER_EDGE
-		"pressed":
-			fill = Color(0.09, 0.09, 0.088, 0.9)
-			edge = INK
-		"focus":
-			fill = Color(0, 0, 0, 0)
-			edge = INK
-		"disabled":
-			fill = Color(0.12, 0.12, 0.118, 0.6)
-			edge = Color("383836")
-	var style := _surface(fill, edge, radius, padding, scale)
-	if state == "focus":
-		style.set_border_width_all(2)
+## Стиль окна/карточки: только матовая заливка, без рамки и без скруглений.
+static func window(fill: Color = PLATE, padding: float = 22.0, scale: float = 1.0, radius: int = 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(maxi(0, radius))
+	style.set_content_margin_all(maxi(1, int(round(padding * scale))))
 	return style
 
 
-## Применяет полный набор состояний к кнопке (все состояния с одинаковыми
-## отступами, чтобы подпись не «дёргалась» при наведении).
-static func style_button(target: Button, scale: float = 1.0, padding: float = 14.0, radius: int = RADIUS) -> void:
+## Стиль кнопки для конкретного состояния: плоская плашка подсветки.
+## normal/disabled — прозрачно, hover — тёплая полоса, focus — янтарный
+## плоский highlight, pressed — плотная янтарная полоса.
+static func button(state: String, scale: float = 1.0, padding: float = 12.0) -> StyleBoxFlat:
+	var fill := Color(0, 0, 0, 0)
+	match state:
+		"hover", "hover_pressed":
+			fill = HOVER_BAND
+		"pressed":
+			fill = PRESSED_BAND
+		"focus":
+			fill = FOCUS_BAND
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(0)
+	# Отступы одинаковы во всех состояниях: подпись не «дёргается» при наведении.
+	style.set_content_margin_all(maxi(1, int(round(padding * scale))))
+	return style
+
+
+## Применяет полный набор состояний к кнопке.
+static func style_button(target: Button, scale: float = 1.0, padding: float = 14.0) -> void:
 	if target == null:
 		return
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		target.add_theme_stylebox_override(state, button(state, scale, padding, radius))
+		target.add_theme_stylebox_override(state, button(state, scale, padding))
 
 
-## Стиль бейджа с иконкой.
-static func badge(scale: float = 1.0, side: float = 52.0) -> StyleBoxFlat:
-	return _surface(Color(0.19, 0.19, 0.18, 0.85), Color("55554f"), 9, 10, scale)
+## Лёгкая тайловая фактура поверх угольной подложки.
+## Вызывается до добавления содержимого, поэтому зерно остаётся под текстом.
+static func add_grain(parent: Control, alpha: float = 0.055) -> TextureRect:
+	if parent == null or not ResourceLoader.exists(PANEL_GRAIN_PATH):
+		return null
+	var grain := TextureRect.new()
+	grain.name = "PanelGrain"
+	grain.texture = load(PANEL_GRAIN_PATH) as Texture2D
+	grain.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	grain.stretch_mode = TextureRect.STRETCH_TILE
+	grain.modulate = Color(1, 1, 1, clampf(alpha, 0.04, 0.07))
+	grain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(grain)
+	parent.move_child(grain, 0)
+	return grain
 
 
 ## Тонкая линейка-разделитель.
-static func rule(thickness: int = 1, alpha: float = 0.45) -> StyleBoxLine:
+static func rule(thickness: int = 1) -> StyleBoxLine:
 	var style := StyleBoxLine.new()
-	style.color = Color(0.5, 0.5, 0.48, alpha)
+	style.color = LINE
 	style.thickness = thickness
-	return style
-
-
-static func _surface(fill: Color, edge: Color, radius: int, padding: float, scale: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = edge
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(maxi(0, radius))
-	style.set_content_margin_all(maxi(1, int(round(padding * scale))))
 	return style

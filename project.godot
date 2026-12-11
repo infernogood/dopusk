@@ -37,7 +37,7 @@ window/handheld/orientation=4
 
 [gui]
 
-theme/custom_font="res://assets/fonts/LiberationMono-Regular.ttf"
+theme/custom_font="res://assets/fonts/TerminusTTF-Regular.ttf"
 
 [input]
 

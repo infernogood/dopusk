@@ -8,7 +8,7 @@ extends AudioStreamPlayer3D
 ## молча выключается, а игра продолжает работать.
 
 @export var stream_path := "res://assets/sounds/crt_static.ogg"
-@export_range(-60.0, 0.0, 1.0) var menu_volume_db: float = -18.0
+@export_range(-60.0, 0.0, 1.0) var menu_volume_db: float = -44.0
 @export_range(-80.0, 0.0, 1.0) var silent_volume_db: float = -60.0
 @export_range(0.0, 3.0, 0.05) var fade_seconds: float = 0.9
 

@@ -27,7 +27,7 @@ var document_column: VBoxContainer
 var footer: Label
 var available: bool = true
 var last_request: CargoRequest
-var font_mode: String = "default"
+var font_mode: String = "pixel"
 ## Заголовок, попавший на отпечатанный лист: тесты сверяют его с живым бланком.
 var printed_heading: String = ""
 
@@ -102,7 +102,7 @@ func _ready() -> void:
 
 func _settings_font() -> String:
 	var settings := get_node_or_null("/root/UiSettings")
-	return str(settings.font) if settings != null and "font" in settings else "default"
+	return str(settings.font) if settings != null and "font" in settings else "pixel"
 
 func _label(parent: Node, text: String, font_size: int) -> Label:
 	var label := Label.new()
@@ -118,7 +118,7 @@ func _label(parent: Node, text: String, font_size: int) -> Label:
 ## Печатный бланк — машинописный документ, поэтому везде моноширинный:
 ## в `default` это Liberation Mono (как было), в `pixel` — Terminus TTF.
 func apply_fonts(mode: String) -> void:
-	font_mode = mode if mode in ["default", "pixel"] else "default"
+	font_mode = mode if mode in ["default", "pixel"] else "pixel"
 	var body_font := UiTheme.fonts(font_mode).get("mono") as Font
 	if body_font == null:
 		return
@@ -132,7 +132,7 @@ func apply_fonts(mode: String) -> void:
 ## Настройка сменилась: и шрифт бланка, и подписи (язык).
 func _on_settings_changed() -> void:
 	var settings := get_node_or_null("/root/UiSettings")
-	apply_fonts(str(settings.font) if settings != null else "default")
+	apply_fonts(str(settings.font) if settings != null else "pixel")
 	refresh(true)
 
 

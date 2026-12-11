@@ -165,7 +165,7 @@ func _label(parent: Node, position: Vector2, size: Vector2, font_size: int) -> L
 func _mono_font() -> Font:
 	if mono_font == null:
 		var settings := get_node_or_null("/root/UiSettings")
-		var mode := str(settings.font) if settings != null and "font" in settings else "default"
+		var mode := str(settings.font) if settings != null and "font" in settings else "pixel"
 		mono_font = UiTheme.fonts(mode).get("mono") as Font
 		if mono_font == null:
 			mono_font = UiTheme.fallback_font()

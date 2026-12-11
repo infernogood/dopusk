@@ -19,13 +19,13 @@ func run() -> void:
 	settings.clear_file_for_test() if settings.has_method("clear_file_for_test") else _remove_settings()
 	settings._reload()
 	assert(settings.language == "ru")
-	assert(settings.font == "default")
+	assert(settings.font == "pixel")
 
 	# 2. Битый файл — дефолты, а не падение.
 	_write("не json вовсе")
 	settings._reload()
 	assert(settings.language == "ru")
-	assert(settings.font == "default")
+	assert(settings.font == "pixel")
 	assert(not str(settings.last_error).is_empty())
 
 	# 3. Запись и чтение.
@@ -105,7 +105,7 @@ func run() -> void:
 
 	# Возвращаем дефолтные настройки, чтобы не влиять на другие тесты.
 	settings.set_language("ru")
-	settings.set_font("default")
+	settings.set_font("pixel")
 	_remove_settings()
 	print("PASS: settings defaults, broken file, save/read, language switch, hot font swap, all surfaces")
 	scene.queue_free()
