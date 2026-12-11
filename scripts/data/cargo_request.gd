@@ -3,6 +3,7 @@ extends Resource
 
 enum OfficeEvent { NONE, DOOR_VISITOR, STRANGE_FAX }
 
+## Данные заявки: sender/type — русские ключи, на экран идут через tr(...) (бланк, HUD, отчёт).
 @export var request_id: String = "001"
 @export var sender: String = "Склад"
 @export var floor_number: int = 1

@@ -7,6 +7,7 @@ func _initialize() -> void:
 func run() -> void:
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
+	await start_from_menu(scene)
 	await process_frame
 	scene._start_shift(2)
 	var shift: ShiftController = scene.get_node("ShiftController")
@@ -56,3 +57,17 @@ func changed_pixels(before: Image, after: Image) -> int:
 			if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.08:
 				count += 1
 	return count
+
+
+## GUI-запуск начинается в главном меню: игрок сначала жмёт «Начать игру».
+## Без этого камера стоит в позе меню, `InteractionController` заблокирован и
+## `unproject_position`/`push_input` по 3D-кнопкам пульта не попадают в цель.
+func start_from_menu(scene: Node) -> void:
+	var mode: MenuMode = scene.get_node_or_null("MenuMode") as MenuMode
+	if mode == null or not mode.blocks_interaction():
+		return
+	mode.start_game(false)
+	var frames := 0
+	while (mode.mode != MenuMode.Mode.PLAY or scene.get_node("DeskCamera").is_transitioning()) and frames < 600:
+		await process_frame
+		frames += 1

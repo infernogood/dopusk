@@ -13,6 +13,7 @@ signal sheet_placed
 @export var output_position := Vector3(0, 0.185, 0.08)
 @export var volume_db: float = -23.0
 @export var printing_sound: AudioStream
+## Текст странного письма — ключ перевода; на экран выводится через tr(strange_letter_text).
 @export_multiline var strange_letter_text: String = "ТЫ ВИДИШЬ\nВСЕ ЯЩИКИ.\n\nА МЕНЯ?"
 
 enum State { WAITING, PRINTING, READY, TRANSFERRING, COLLECTED }
@@ -225,20 +226,20 @@ func _set_document_visible(value: bool) -> void:
 
 func guidance() -> String:
 	if strange_printing:
-		return "Факс печатает…"
+		return tr("Факс печатает…")
 	if strange_ready:
-		return "В факсе новый лист • Нажмите на факс, чтобы осмотреть."
+		return tr("В факсе новый лист • Нажмите на факс, чтобы осмотреть.")
 	match state:
-		State.WAITING: return "Факс ожидает окончания инструктажа."
-		State.PRINTING: return "Факс печатает новую заявку…"
-		State.READY: return "Заявка напечатана • Нажмите на лист или факс, чтобы забрать."
-		State.TRANSFERRING: return "Переносим заявку на держатель…"
+		State.WAITING: return tr("Факс ожидает окончания инструктажа.")
+		State.PRINTING: return tr("Факс печатает новую заявку…")
+		State.READY: return tr("Заявка напечатана • Нажмите на лист или факс, чтобы забрать.")
+		State.TRANSFERRING: return tr("Переносим заявку на держатель…")
 	return ""
 
 func _update_status() -> void:
-	status.text = ["ОЖИДАНИЕ", "ПЕЧАТЬ…", "ЗАБЕРИТЕ ЛИСТ", "ВЫДАЧА", "ГОТОВ"][state]
+	status.text = [tr("ОЖИДАНИЕ"), tr("ПЕЧАТЬ…"), tr("ЗАБЕРИТЕ ЛИСТ"), tr("ВЫДАЧА"), tr("ГОТОВ")][state]
 	if strange_printing or strange_ready:
-		status.text = "ПЕЧАТЬ…" if strange_printing else "ЗАБЕРИТЕ ЛИСТ"
+		status.text = tr("ПЕЧАТЬ…") if strange_printing else tr("ЗАБЕРИТЕ ЛИСТ")
 	var material := indicator.material_override as StandardMaterial3D
 	material.albedo_color = Color("e6ad4d") if state == State.PRINTING or strange_printing else Color("65ad77")
 	material.emission_enabled = state in [State.PRINTING, State.READY] or strange_printing or strange_ready
@@ -280,7 +281,7 @@ func _build_strange_output() -> void:
 func print_strange_letter() -> bool:
 	if get_tree().paused or state != State.COLLECTED or shift.phase != ShiftController.Phase.INSPECTION or strange_printing or strange_ready:
 		return false
-	strange_text.text = strange_letter_text
+	strange_text.text = tr(strange_letter_text)
 	strange_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	strange_printing = true
 	strange_elapsed = 0.0

@@ -18,6 +18,7 @@ var handle_pivots: Array[Node3D] = []
 var sequence: Tween
 var handle_motion: Tween
 var seen_requests: Array[String] = []
+## Служебные состояния аномалии: сравниваются в тестах как идентификаторы, не переводятся.
 var stage: String = ""
 
 func _ready() -> void:

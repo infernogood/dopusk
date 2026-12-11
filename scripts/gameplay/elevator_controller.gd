@@ -83,5 +83,5 @@ func delivery_status() -> String:
 	if destination == Destination.NONE:
 		return ""
 	if state == State.IDLE:
-		return "Груз доставлен получателю." if destination == Destination.RECEIVER else "Груз возвращён отправителю."
-	return "Груз направлен получателю." if destination == Destination.RECEIVER else "Груз возвращается отправителю."
+		return tr("Груз доставлен получателю.") if destination == Destination.RECEIVER else tr("Груз возвращён отправителю.")
+	return tr("Груз направлен получателю.") if destination == Destination.RECEIVER else tr("Груз возвращается отправителю.")

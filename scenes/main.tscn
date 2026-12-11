@@ -55,6 +55,9 @@
 [ext_resource type="Script" uid="uid://cgy5fpqb4fwxe" path="res://scripts/data/shift_definition.gd" id="shift_definition"]
 [ext_resource type="Script" uid="uid://c1kx6rlxpptrh" path="res://scripts/ui/sound_feedback.gd" id="sound"]
 [ext_resource type="Script" uid="uid://cnn5qbmbu53ke" path="res://scripts/ui/operator_ui.gd" id="ui"]
+[ext_resource type="Script" path="res://scripts/ui/menu_mode.gd" id="menu_mode"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="main_menu"]
+[ext_resource type="Script" path="res://scripts/props/crt_static_audio.gd" id="crt_static_audio"]
 
 [sub_resource type="BoxShape3D" id="monitor_hit"]
 size = Vector3(0.52, 0.48, 0.4)
@@ -70,7 +73,7 @@ background_mode = 1
 background_color = Color(0.025, 0.03, 0.035, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.51, 0.46, 1)
-ambient_light_energy = 0.06
+ambient_light_energy = 0.3
 
 [node name="Main" type="Node3D" unique_id=609490402]
 process_mode = 3
@@ -92,6 +95,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 collision_layer = 2
 collision_mask = 0
 metadata/item = "Монитор"
+
+[node name="CRTStatic" type="AudioStreamPlayer3D" parent="Monitor" unique_id=1759720311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3023, 0.267)
+volume_db = -60.0
+unit_size = 24.0
+max_distance = 48.0
+script = ExtResource("crt_static_audio")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Monitor/InteractionArea" unique_id=35293252]
 shape = SubResource("monitor_hit")
@@ -169,6 +179,7 @@ monitor = NodePath("../Monitor")
 phone = NodePath("../Phone")
 fax = NodePath("../Fax")
 panel = NodePath("../ElevatorPanel")
+pose_menu = Transform3D(0.8756359, -0.0670142, 0.47829995, 0, 0.9903269, 0.13875386, -0.4829718, -0.12149786, 0.8671658, 3.0684028, 1.45, 2.2579088)
 
 [node name="RequestPaperDisplay" type="Node" parent="." unique_id=1228140982 node_paths=PackedStringArray("paper", "shift", "camera", "operator_ui")]
 process_mode = 1
@@ -178,11 +189,12 @@ shift = NodePath("../ShiftController")
 camera = NodePath("../Camera3D")
 operator_ui = NodePath("../OperatorUI")
 
-[node name="CRTDisplay" type="Node" parent="." unique_id=1074616598 node_paths=PackedStringArray("monitor", "shift")]
+[node name="CRTDisplay" type="Node" parent="." unique_id=1074616598 node_paths=PackedStringArray("monitor", "shift", "static_audio")]
 process_mode = 1
 script = ExtResource("crt_display")
 monitor = NodePath("../Monitor")
 shift = NodePath("../ShiftController")
+static_audio = NodePath("../Monitor/CRTStatic")
 elevator_scene = ExtResource("elevator_feed")
 box_scene = ExtResource("cargo_box")
 spare_parts_scene = ExtResource("cargo_box2")
@@ -284,5 +296,10 @@ shift = NodePath("../ShiftController")
 ui = NodePath("../OperatorUI")
 fax = NodePath("../Fax")
 office_door = NodePath("../OfficeDoor2")
+
+[node name="MenuMode" type="Node" parent="." unique_id=1593447721]
+process_mode = 3
+script = ExtResource("menu_mode")
+menu_scene = ExtResource("main_menu")
 
 [editable path="room"]

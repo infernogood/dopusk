@@ -1,6 +1,7 @@
 class_name FloorLandingProfile
 extends Resource
 
+## title — данные профиля (ключ перевода; переводится в точке вывода, если попадает на экран).
 @export var floor_number: int = 0
 @export var title: String = "Этаж"
 @export var floor_material: StandardMaterial3D
