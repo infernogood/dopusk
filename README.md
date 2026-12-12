@@ -42,13 +42,13 @@
 
 ## Технологический стек
 
-- **Движок и языки:** Godot `4.7.2` (форк `4.7.2-auroraos1`), игровая логика на GDScript, шейдеры на Godot Shading Language (`.gdshader`).
-- **Рендер и физика:** `gl_compatibility` (OpenGL ES 3.0 / GLES3 поверх Wayland, без Vulkan и X11) и физический движок `GodotPhysics3D`.
-- **Целевые платформы:** ОС Аврора 5.2.1 (`aarch64` для устройств и `x86_64` для эмулятора), iOS и Linux (для разработки и отладки).
-- **UI, локализация и хранение данных:** нативный UI Godot с адаптацией под safe area и тач-ввод; встроенные `.ttf`-шрифты (`TerminusTTF` по умолчанию и `Liberation`) без `SystemFont` (из-за сборки движка с `fontconfig=no`); локализация RU/EN через `TranslationServer` + `locales/strings.csv`; сохранения и настройки в JSON (`user://session.json`, `user://settings.json`) внутри песочницы Sailjail.
+- **Движок и языки:** Godot `4.7.2` (форк `4.7.2-auroraos1`), игровая логика на GDScript, шейдеры на Godot Shading Language.
+- **Рендер и физика:** OpenGL ES 3.0 / GLES3 поверх Wayland, без Vulkan и X11 и физический движок `GodotPhysics3D`.
+- **Целевые платформы:** ОС Аврора 5.2.1, iOS и Linux.
+- **UI, и хранение данных:** нативный UI Godot с адаптацией под safe area и тач-ввод; встроенные `.ttf`-шрифты; сохранения и настройки в JSON внутри песочницы Sailjail.
 - **Ассеты:** 3D-модели в `.glb`, текстуры с мобильным VRAM-сжатием (ETC2/ASTC), аудио в OGG Vorbis, иконки в SVG.
-- **Сборка и упаковка (Аврора ОС):** Аврора SDK 5.2.1 (`sfdk`, `rpmbuild`, `rpmsign-external`, `rpm-validator`), Docker-контейнер `aurora-build-tools`, Bash-скрипты (`tools/build_x86_64_rpm.sh`), `patchelf` (проброс `libxkbcommon`), эмулятор на QEMU + KVM.
-- **Тестирование и утилиты:** автотесты на GDScript (`tests/test_*.gd` в headless- и OpenGL3-режимах), скрипт снятия скриншотов для QA (`tools/qa_capture.gd`), вспомогательные Python-скрипты (генерация аудио и проверка глифов через `fontTools`), Git / GitHub.
+- **Сборка и упаковка (Аврора ОС):** Аврора SDK 5.2.1, Docker-контейнер, Bash-скрипты, эмулятор на QEMU + KVM.
+- **Тестирование и утилиты:** автотесты на GDScript, Git / GitHub.
 
 ## Авторы
 
